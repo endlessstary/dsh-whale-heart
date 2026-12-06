@@ -51,3 +51,9 @@ COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
 IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 --------------------------------------------------------------------------
+
+--------------------------------------------------------------------------
+
+同目录的「领域词.txt」是**我们自己**的补充词表（不是 jieba 的）：
+铸心、鲸躯构架、情绪插件、发出去这类 jieba 通用词表里没有、但这个项目天天用的词。
+lib/分词.js 做词级分词时把两份词表合起来用；一行一个、# 开头是注释，改完重启生效。
