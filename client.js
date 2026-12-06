@@ -644,7 +644,7 @@ window.__ModuleLoader__.load({
           h('span', { 'data-em-note': '', style: { margin: 0 } }, 错 || (日子.length ? '日常已记录 ' + 日子.length + ' 天' : ''))),
         ...(月历 ? [h('div', { key: 'cal', 'data-em-card': '', style: {
           padding: '10px 12px', marginBottom: 10, width: '100%', maxWidth: 380, marginLeft: 'auto', marginRight: 'auto',
-          // 2026-12-05 岁岁要的：黑描边 + 左下→右上的四段浅灰渐变（#FAFBFC → #F5F6F7 → #E6E7E9 → #EDEEF0）
+          // 2026-12-05 主人要的：黑描边 + 左下→右上的四段浅灰渐变（#FAFBFC → #F5F6F7 → #E6E7E9 → #EDEEF0）
           border: '1px solid #000',
           background: 'linear-gradient(to top right, #FAFBFC, #F5F6F7, #E6E7E9, #EDEEF0)',
         } },
@@ -670,7 +670,7 @@ window.__ModuleLoader__.load({
                   cursor: 写了 ? 'pointer' : 'default',
                   opacity: 写了 ? 1 : 0.28,
                   fontWeight: 写了 ? 600 : 400,
-                  // 2026-12-05 岁岁最后定的：写过日记的日子 = 黑边；今天 = 蓝边（今天优先）
+                  // 2026-12-05 主人最后定的：写过日记的日子 = 黑边；今天 = 蓝边（今天优先）
                   borderColor: 是今 ? '#5A8CFF' : (写了 ? '#000' : undefined),
                   outline: 是今 && !选中 ? '1px solid rgba(90,140,255,.45)' : 'none',
                 },
