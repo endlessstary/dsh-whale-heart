@@ -108,8 +108,162 @@ window.__ModuleLoader__.load({
   background-size:200px 100%;background-repeat:no-repeat;
   animation:em-sheen 6.5s linear infinite;}
 @keyframes em-sheen{from{background-position:-220px 0;}to{background-position:calc(100% + 220px) 0;}}
-@media (prefers-reduced-motion: reduce){[data-em-fill][data-axis]{animation:none;}[data-em-wisp]{animation:none;}[data-em-flip-back] polygon{animation:none;}}
+@media (prefers-reduced-motion: reduce){[data-em-fill][data-axis]{animation:none;}[data-em-wisp]{animation:none;}[data-em-sheen]{animation:none;}[data-em-flip-back] polygon{animation:none;}}
 [data-em-bar="rel"]{height:10px;border-radius:5px;margin-bottom:0;overflow:visible;}
+/* 景物卡的轴（2026-12-07 晚）：好恶 / 吸引 / 熟悉 先用**蓝**；
+   **惧怕**单独一条渐变（2026-12-07 晚按主人给的那张图取色）：近乎白的淡蓝 → 月白青 → 中蓝 → 夜蓝黛青 → 黑。
+   它的色带铺满「0~100% 这一整段」，所以条子只填到 40% 也能看到前 40% 的颜色
+   （跟「敌视」那条一个做法：background-size 用 --w 折算）。 */
+[data-em-bar="景"],[data-em-bar="景双"]{height:10px;border-radius:5px;overflow:visible;position:relative;}
+[data-em-bar="景双"]::before{content:'';position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:rgba(127,127,127,.42);z-index:2;}
+[data-em-fill][data-axis="景"]{background-image:linear-gradient(90deg,#A9D7F2 0%,#7FB6F2 55%,#5A8CFF 100%);
+  border-radius:5px;background-size:100% 100%;animation:none;}
+[data-em-fill][data-axis="景"][data-neg]{background-image:linear-gradient(90deg,#8FA8D8 0%,#B6BEE6 100%);}
+/* 好恶（2026-12-07 晚，按主人给的色）：蓝 → 淡青蓝 → 粉 → 茶花 → 芙蓉。
+   鹤顶红 #BC3823 12-07 晚主人说去掉，剩下五个色重新摊匀。
+   色带铺满**填出来的那一截**（background-size 100%），所以 10% 和 70% 看到的是同一串颜色的压缩版，
+   不会「到了某个分数才显出某个颜色」。
+   正数那半的「从左往右流」（12-07 晚主人看过两版，选了这一版）：色带钉在原位，
+   上面一层白光从左往右扫 + 白云慢慢飘 —— 五色始终按顺序完整地铺在条子上。
+   （另有一版是「真·亲近轴同款」：色带整体平移、颜色会走位；主人觉得这版更好看。）
+   负极（嫌）用同一族的冷色，不流动。 */
+[data-em-fill][data-axis="好"]{
+  background-image:linear-gradient(90deg,
+    #A8E8EA 0%,#D5FCF9 14%,#FADEDD 30%,
+    #E68AA5 46%,#FBB957 66%,#FA7340 100%);
+  /* 支持 oklab 的浏览器换成感知均匀插值，颜色之间过渡更顺（不支持就退回上面那条） */
+  background-image:linear-gradient(90deg in oklab,
+    #A8E8EA 0%,#D5FCF9 14%,#FADEDD 30%,
+    #E68AA5 46%,#FBB957 66%,#FA7340 100%);
+  background-size:100% 100%;background-repeat:no-repeat;animation:none;
+  border-radius:5px;position:relative;overflow:hidden;}
+/* 低分（条子很短）时六个色站挤在十几像素里，会看着「分段」。
+   这一档换成「混起来」的三色渐变：只保留三个大色块，过渡拉长，读起来是一段柔和的光。 */
+[data-em-fill][data-axis="好"][data-soft]{
+  background-image:linear-gradient(90deg,#B9E9EC 0%,#F8CDD0 45%,#FBB957 100%);
+  background-image:linear-gradient(90deg in oklab,#B9E9EC 0%,#F8CDD0 45%,#FBB957 100%);}
+/* 熟悉（2026-12-07 晚，按主人给的色）：0% 到 100% 从左往右「浅 → 深」——
+   青汀 #FCF3E2 → 灰褐 #715450。动效跟【人际】的信任轴一样：一道白光从左往右扫过。 */
+[data-em-fill][data-axis="熟"]{
+  background-image:linear-gradient(90deg,#FCF3E2 0%,#715450 100%);
+  background-image:linear-gradient(90deg in oklab,#FCF3E2 0%,#715450 100%);
+  background-size:100% 100%;background-repeat:no-repeat;animation:none;
+  border-radius:5px;position:relative;overflow:hidden;}
+/* 好恶的负半段（嫌）：2026-12-07 晚主人给的五种绿，从左到右「深 → 浅」——
+   最左是 -100%（ZIA OLIVE #042509，最深），最右是 0%（JADED LIME #BCD5AC，最浅）。
+   动效跟正半段一样（白光扫过 + 白云），只是扫的方向反过来（右 → 左）。 */
+[data-em-fill][data-axis="好"][data-neg]{
+  background-image:linear-gradient(90deg,
+    #042509 0%,#094217 25%,#165F39 50%,#518F5C 75%,#BCD5AC 100%);
+  background-image:linear-gradient(90deg in oklab,
+    #042509 0%,#094217 25%,#165F39 50%,#518F5C 75%,#BCD5AC 100%);}
+/* 负半段的低分混合版（条子很短时用） */
+[data-em-fill][data-axis="好"][data-neg][data-soft]{
+  background-image:linear-gradient(90deg,#0B3018 0%,#2F7448 55%,#BCD5AC 100%);
+  background-image:linear-gradient(90deg in oklab,#0B3018 0%,#2F7448 55%,#BCD5AC 100%);}
+/* 扫光反过来扫：右 → 左 */
+[data-em-fill][data-axis="好"][data-neg] [data-em-sheen]{animation-direction:reverse;}
+/* 吸引（2026-12-07 晚，按主人给的色）：0% 到 +100% 从左往右「浅 → 深」——
+   羊绒 #EAEBEB → 月苍白 #F9F6E5 → 阳光色 #FADE85 → 丝雀金 #FFDE75 → 小麦金 #F8DF70 →
+   春日粉 #E596BC → 玫瑰粉 #E17F93
+   （琥珀那几版主人试过后决定不用；冰激凌粉 #FFB6C1 夹在两个更深的颜色之间不好看，当晚也去掉了。）
+   2026-12-07 晚再调：金色那段收窄、粉色整体左移；后来又按主人要求把「白 → 金」这一段抹平 ——
+   **去掉阳光色 #FADE85**（它和丝雀金几乎只差色相），在月苍白和丝雀金之间加一个过渡色 #FCEAAD，
+   并把这一段加密取样（其他段 4 点、白到金这两段各 8 点），白转金不再是一下跳过去。
+   特效跟好恶正半段一样：色带钉住、白光从左往右扫 + 白云；低分同样切「混合版」。
+   负的那一半（想躲开）还用原来那族冷蓝，主人说以后再说。 */
+[data-em-fill][data-axis="吸"]{
+  /* 锚点之间按 smoothstep 加密（脚本算的，别手调；改颜色时连锚点一起重算） */
+  background-image:linear-gradient(90deg,
+    #EAEBEB 0%,#ECEDEA 3%,#F2F1E8 6%,#F7F4E6 9%,#F9F6E5 12%,
+    #F9F5E3 14%,#F9F4DC 16%,#FAF2D3 17%,#FBF0C9 19%,#FBEEBF 21%,
+    #FCECB6 23%,#FCEBAF 24%,#FCEAAD 26%,#FCE9AB 28%,#FCE8A4 30%,
+    #FDE69B 32%,#FEE491 34%,#FEE287 36%,#FFE07E 38%,#FFDF77 40%,
+    #FFDE75 42%,#FEDE74 47%,#FCDF73 51%,#F9DF71 56%,#F8DF70 60%,
+    #F5D47C 65%,#EFBB96 70%,#E8A1B0 75%,#E596BC 80%,
+    #E492B6 85%,#E38BA8 90%,#E28399 95%,#E17F93 100%);
+  background-size:100% 100%;background-repeat:no-repeat;animation:none;
+  border-radius:5px;position:relative;overflow:hidden;}
+[data-em-fill][data-axis="吸"][data-soft]{
+  background-image:linear-gradient(90deg,#F3F0E4 0%,#FFD98A 45%,#E17F93 100%);
+  background-image:linear-gradient(90deg in oklab,#F3F0E4 0%,#FFD98A 45%,#E17F93 100%);}
+/* 吸引轴的负半段（想躲开）：2026-12-07 晚主人给的那张紫图取色 ——
+   从最左 -100%（近黑紫 #0A0813）往右到 0%（月苍白 #F9F6E5），「深 → 浅」。
+   图里其实有五六档（近黑 #0A0813 / 深靛 #1A1227 / 中紫 #2F234B / 亮紫 #583E7B / 淡紫 #C68CC6
+   / 右上那团粉光 #E29FCA），这里收成四档 + 月苍白，够用。
+   动效跟负半段一家：白光从右往左扫 + 白云。 */
+[data-em-fill][data-axis="吸"][data-neg]{
+  background-image:linear-gradient(90deg,
+    #0A0813 0%,#100C1C 6%,#1D162F 13%,#291F42 19%,#2F234B 25%,
+    #352753 31%,#443163 38%,#523A74 44%,#583E7B 50%,
+    #694A87 56%,#8F65A1 63%,#B580BA 69%,#C68CC6 75%,
+    #CE9DCB 81%,#E0C1D6 88%,#F1E5E0 94%,#F9F6E5 100%);}
+[data-em-fill][data-axis="吸"][data-neg][data-soft]{
+  background-image:linear-gradient(90deg,#161028 0%,#4B356B 50%,#F9F6E5 100%);}
+[data-em-fill][data-axis="吸"][data-neg] [data-em-sheen]{animation-direction:reverse;}
+[data-em-fill][data-axis="惧"]{
+  background-image:linear-gradient(90deg,
+    #F6FBFE 0%,#D8E2EC 18%,
+    #83AACB 40%,#406287 60%,
+    #15223A 80%,#101216 100%);
+  background-size:calc(10000% / var(--w, 100)) 100%;background-repeat:no-repeat;background-position:0 0;
+  animation:none;border-radius:5px;
+  /* 浅的那一截（近乎白）在浅色底上几乎看不见，给一条很淡的内描边，保证 5% 也看得出来 */
+  box-shadow:inset 0 0 0 1px rgba(21,34,58,.16);}
+/* 景物卡的名字框（2026-12-07 晚）：底色和边框也是**临时蓝**，等他定；名字只用名字，没有昵称。 */
+[data-name-box="景"]{background-color:rgba(90,140,255,.12);border-color:rgba(90,140,255,.45);}
+[data-name="景"]{background-image:none;color:inherit;}
+/* ── 景物卡跟着「最强的那根轴」上色（2026-12-08，主人定的）──────────────────────
+   名字和边框 = 绝对值最大那根轴的颜色；名字框底色按所属半段定：
+     · 好恶正 / 吸引正 → 深色（跟【人际】亲近轴那个 #26231E 一样）
+     · 好恶负 / 吸引负 / 惧怕 → 米白（跟【人际】敌视轴那个 #FFFEF8 一样）
+     · 熟悉 → 暂时中性灰，等主人定
+   边框和名字都在慢慢「呼吸 / 流动」，卡背面的内外线跟着同一套（见下面 jl-* 那几条）。 */
+[data-name-box="好正"]{background-color:#26231E;}
+[data-name-box="好负"]{background-color:#FFFEF8;}
+[data-name-box="吸正"]{background-color:#26231E;}
+[data-name-box="吸负"]{background-color:#FFFEF8;}
+[data-name-box="惧"]{background-color:#FFFEF8;}
+[data-name-box="熟"]{background-color:#FDFBEE;}
+[data-name-box="好正"],[data-name-box="好负"],[data-name-box="吸正"],
+[data-name-box="吸负"],[data-name-box="惧"],[data-name-box="熟"]{animation-duration:9s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;}
+[data-name-box="好正"]{animation-name:jb-hao-zheng;}
+[data-name-box="好负"]{animation-name:jb-hao-fu;}
+[data-name-box="吸正"]{animation-name:jb-xi-zheng;}
+[data-name-box="吸负"]{animation-name:jb-xi-fu;}
+[data-name-box="惧"]{animation-name:jb-ju;}
+[data-name-box="熟"]{animation-name:jb-shu;}
+@keyframes jb-hao-zheng{from{border-color:#B9E9EC}to{border-color:#FBB957}}
+@keyframes jb-hao-fu{from{border-color:#BCD5AC}to{border-color:#165F39}}
+@keyframes jb-xi-zheng{from{border-color:#F3F0E4}to{border-color:#E17F93}}
+@keyframes jb-xi-fu{from{border-color:#C68CC6}to{border-color:#583E7B}}
+@keyframes jb-ju{from{border-color:#83AACB}to{border-color:#101216}}
+@keyframes jb-shu{from{border-color:#FCF3E2}to{border-color:#715450}}
+[data-name="好正"]{background-image:linear-gradient(90deg,#B9E9EC,#F8CDD0,#FBB957);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
+[data-name="好负"]{background-image:linear-gradient(90deg,#BCD5AC,#518F5C,#165F39,#042509);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
+[data-name="吸正"]{background-image:linear-gradient(90deg,#F3F0E4,#FFD98A,#E17F93);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
+[data-name="吸负"]{background-image:linear-gradient(90deg,#C68CC6,#865D9F,#583E7B,#0A0813);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
+[data-name="惧"]{background-image:linear-gradient(90deg,#BFD8E8,#83AACB,#15223A,#101216);animation:em-drift 18s ease-in-out infinite alternate;color:transparent;}
+[data-name="熟"]{background-image:linear-gradient(90deg,#E6DAC8,#A08A85,#715450,#3B2A26);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
+/* 卡背面内外线：跟名字框同色同节奏（外线 = 边框，内线由 svg 里的渐变给） */
+[data-em-flip-back] polygon[data-em-line="好正"]{animation:jl-hao-zheng 9s ease-in-out infinite alternate;}
+[data-em-flip-back] polygon[data-em-line="好负"]{animation:jl-hao-fu 9s ease-in-out infinite alternate;}
+[data-em-flip-back] polygon[data-em-line="吸正"]{animation:jl-xi-zheng 9s ease-in-out infinite alternate;}
+[data-em-flip-back] polygon[data-em-line="吸负"]{animation:jl-xi-fu 9s ease-in-out infinite alternate;}
+[data-em-flip-back] polygon[data-em-line="惧"]{animation:jl-ju 9s ease-in-out infinite alternate;}
+[data-em-flip-back] polygon[data-em-line="熟"]{animation:jl-shu 9s ease-in-out infinite alternate;}
+@keyframes jl-hao-zheng{from{stroke:#B9E9EC}to{stroke:#FBB957}}
+@keyframes jl-hao-fu{from{stroke:#BCD5AC}to{stroke:#165F39}}
+@keyframes jl-xi-zheng{from{stroke:#F3F0E4}to{stroke:#E17F93}}
+@keyframes jl-xi-fu{from{stroke:#C68CC6}to{stroke:#583E7B}}
+@keyframes jl-ju{from{stroke:#83AACB}to{stroke:#101216}}
+@keyframes jl-shu{from{stroke:#FCF3E2}to{stroke:#715450}}
+@media (prefers-reduced-motion: reduce){
+  [data-name-box="好正"],[data-name-box="好负"],[data-name-box="吸正"],[data-name-box="吸负"],
+  [data-name-box="惧"],[data-name-box="熟"],[data-name="好正"],[data-name="好负"],
+  [data-name="吸正"],[data-name="吸负"],[data-name="惧"],[data-name="熟"],
+  [data-em-flip-back] polygon[data-em-line]{animation:none;}
+}
 [data-em-meta]{font-size:11px;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;}
 [data-em-meta]>span{opacity:.6;}
 /* 名字外面那个直边小方框：**整块底色**按「是哪条轴在给名字上色」来填（亲灰 / 信近黑 / 敌米白），
@@ -269,6 +423,9 @@ window.__ModuleLoader__.load({
       const [开, set开] = React.useState('')   // 点开了谁（一次只开一个）
       const [搜, set搜] = React.useState('')   // 搜索框里的字
       const [亮, set亮] = React.useState('')   // 刚跳过去的那条，亮一下再灭
+      const [景页, set景页] = React.useState('人际')   // 人际 / 场景 / 物品（2026-12-07）
+      const [景搜, set景搜] = React.useState('')   // 景物那边（场景 / 物品）自己的搜索框，跟人际那个分开记
+      const [景开, set景开] = React.useState('')   // 翻开的那张景物卡（一次只翻一张）
       const 百分 = (v) => Math.round(Number(v) * 100)
       // 名字的颜色跟着「最高的那条轴」走：亲/信 用渐变（会流动）；
       // 敌 用「已经解开的那几格」拼成的渐变（52% = 前三格，25% = 前两格）。
@@ -323,11 +480,197 @@ window.__ModuleLoader__.load({
         ].some((x) => String(x || '').toLowerCase().includes(s))
       }
       const 看着的 = 条.filter((r) => 命中(r, 搜))
+      // 页签：人际 / 场景 / 物品（景物关系，2026-12-07）
+      // 2026-12-07 晚（主人定的）：三个页签不再各占一个按钮，改成【心情】里「主观 / 客观」
+      // 那种**连在一起的分段框**，一格挨一格、只有中间那道竖线；「人」也改叫「人际」。
+      // 用的就是现成的 [data-em-seg]（见文件开头那段 CSS），别另起一套样式。
+      // 景物搜索（2026-12-07 晚，主人要的）：场景 / 物品页也配一条搜索栏，跟人际那条一个外形。
+      // 能搜到的是：名字、显示名（她改过的叫法）、别名、类、看法、四根轴的描述词
+      // （「有点怵」「很熟」这种）——输入框按主人的意思写「名称、别名、俗名」。
+      const 景中 = (x, q) => {
+        const s = String(q || '').trim().toLowerCase()
+        if (!s) return true
+        return [x.名, x.显示, x.类, x.看法, x.好恶话, x.吸引话, x.怕话, x.熟话,
+          ...(Array.isArray(x.别名) ? x.别名 : [])]
+          .some((v) => String(v || '').toLowerCase().includes(s))
+      }
+      // ── 景物卡的排序（2026-12-07 晚，主人定的）────────────────────────────────
+      // 跟【人际】一个思路，但比的是「绝对值有多强」：
+      //   ① 先把四根轴按**绝对值**从大到小排一遍，两张卡逐个位置比：谁大谁在上面；
+      //   ② 四个位置全一样（比如你是 .9/.1、我是 .1/.9）时，改成**按轴序**比：
+      //      好恶 → 吸引 → 惧怕 → 熟悉，同一条轴上谁大谁在上面；
+      //   ③ 还一样就按「最近更新」新的在前，再一样按名字排 —— 只为让顺序稳定，不是业务规则。
+      const 景值 = (x, k) => Math.abs(Number(k === '惧怕' ? x.怕 : k === '熟悉' ? x.熟 : x[k]) || 0)
+      const 景序 = (x) => ['好恶', '吸引', '惧怕', '熟悉']
+        .map((k, i) => ({ 序: i, 值: 景值(x, k) }))
+        .sort((a, b) => (b.值 - a.值) || (a.序 - b.序))
+        .map((t) => t.值)
+      const 比景 = (a, b) => {
+        const A = 景序(a)
+        const B = 景序(b)
+        for (let i = 0; i < A.length; i += 1) if (A[i] !== B[i]) return B[i] - A[i]
+        for (const k of ['好恶', '吸引', '惧怕', '熟悉']) {
+          const av = 景值(a, k)
+          const bv = 景值(b, k)
+          if (av !== bv) return bv - av
+        }
+        const at = Date.parse(a.更新 || '') || 0
+        const bt = Date.parse(b.更新 || '') || 0
+        if (at !== bt) return bt - at
+        return String(a.显示 || a.名 || '').localeCompare(String(b.显示 || b.名 || ''))
+      }
+      const 景们 = (Array.isArray(st.景物) ? st.景物 : [])
+        .filter((x) => x && (景页 === '人际' ? false : x.类 === 景页))
+        .filter((x) => 景中(x, 景搜))
+        .sort(比景)
+      // ── 景物卡的排法（2026-12-07 晚，主人定的：跟【人际】的卡一个样子）───────────
+      // 名字塞在一个方框里放左上（只有名字，没有昵称）；点名字翻面，背面写她对它的认知与看法。
+      // 四根轴按 好恶 / 吸引 / 惧怕 / 熟悉 从上往下排成条子：
+      //   好恶、吸引 是**双极轴**（-100% ~ 100%）：中点是 0，往右长是正、往左长是负；
+      //   惧怕、熟悉 是 **0% ~ 100%**：从左边长。
+      // 颜色先统一用蓝（[data-axis="景"] 那几条 CSS），等他把颜色定下来再换。
+      const 景轴行 = (名, 值, 双极) => {
+        const 原 = Number(值) || 0
+        const 百 = 双极
+          ? Math.max(-100, Math.min(100, Math.round(原 * 100)))
+          : Math.max(0, Math.min(100, Math.round(原 * 100)))
+        // 双极：半条最多长到 50%；单极：整条。0 就不留渣（别学人际那边硬留 2%）。
+        const 宽 = 双极 ? Math.min(50, Math.abs(百) / 2) : (百 === 0 ? 0 : Math.max(1, 百))
+        const 左 = 双极 ? (百 < 0 ? 50 - 宽 : 50) : 0
+        // 每条轴用自己的那套颜色：好恶六色 / 吸引暖黄到粉 / 惧怕白到黑 / 熟悉青汀到灰褐
+        const 轴 = 名 === '惧怕' ? '惧' : (名 === '好恶' ? '好' : (名 === '吸引' ? '吸' : (名 === '熟悉' ? '熟' : '景')))
+        // 条子上面的动效：好恶、吸引 = 白光 + 白云（跟亲近轴同款）；熟悉 = 只有白光（跟信任轴同款）
+        const 动效层 = 百 === 0 ? []
+          : (轴 === '熟' ? [h('span', { key: 'sheen', 'data-em-sheen': '' })]
+            : ((轴 === '好' || 轴 === '吸')
+              ? [h('span', { key: 'wisp', 'data-em-wisp': '' }), h('span', { key: 'sheen', 'data-em-sheen': '' })]
+              : []))
+        return h('div', { key: 名, style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('div', { 'data-em-row': '' }, h('span', {}, 名),
+            h('span', {}, 双极 && 百 > 0 ? '+' + 百 + '%' : 百 + '%')),
+          h('div', { 'data-em-bar': 双极 ? '景双' : '景' },
+            h('div', {
+              'data-em-fill': '', 'data-axis': 轴,
+              'data-neg': 双极 && 百 < 0 ? '' : undefined,
+              // 低分时换「混起来」的渐变（见 CSS 里 [data-soft] 那段）
+              'data-soft': (轴 === '好' || 轴 === '吸') && 宽 < 20 && 百 !== 0 ? '' : undefined,
+              style: { position: 'absolute', top: 0, bottom: 0, left: 左 + '%', width: 宽 + '%', ...(轴 === '惧' ? { '--w': 宽 } : {}) },
+            }, ...动效层)))
+      }
+      // ── 名字框跟「最强的那根轴」上色（2026-12-08，主人定的）─────────────────────
+      // 取绝对值最大的那根轴（平手按 好恶→吸引→惧怕→熟悉）；正负半段决定名字框底色：
+      //   好恶正 / 吸引正 → 深色 #26231E；好恶负 / 吸引负 / 惧怕 → 米白 #FFFEF8；熟悉 → 暂定中性灰。
+      // 名字、边框、卡背面的内外线都用同一套颜色（CSS 里 [data-name="好正"] 那几条 / jl-* 关键帧）。
+      const 景风表 = {
+        好正: { 名色: ['#B9E9EC', '#F8CDD0', '#FBB957'], 框底: '#26231E', 边: '#FBB957' },
+        好负: { 名色: ['#BCD5AC', '#518F5C', '#165F39', '#042509'], 框底: '#FFFEF8', 边: '#165F39' },
+        吸正: { 名色: ['#F3F0E4', '#FFD98A', '#E17F93'], 框底: '#26231E', 边: '#E17F93' },
+        吸负: { 名色: ['#C68CC6', '#865D9F', '#583E7B', '#0A0813'], 框底: '#FFFEF8', 边: '#583E7B' },
+        惧: { 名色: ['#BFD8E8', '#83AACB', '#15223A', '#101216'], 框底: '#FFFEF8', 边: '#101216' },
+        熟: { 名色: ['#E6DAC8', '#A08A85', '#715450', '#3B2A26'], 框底: '#FDFBEE', 边: '#715450' },
+      }
+      const 景风 = (x) => {
+        const 列 = [
+          ['好恶', Math.abs(Number(x.好恶) || 0)],
+          ['吸引', Math.abs(Number(x.吸引) || 0)],
+          ['惧怕', Math.abs(Number(x.怕) || 0)],
+          ['熟悉', Math.abs(Number(x.熟) || 0)],
+        ]
+        let 最 = 列[0]
+        for (const t of 列) if (t[1] > 最[1]) 最 = t
+        if (最[0] === '好恶') return Number(x.好恶) >= 0 ? '好正' : '好负'
+        if (最[0] === '吸引') return Number(x.吸引) >= 0 ? '吸正' : '吸负'
+        if (最[0] === '惧怕') return '惧'
+        return '熟'
+      }
+      const 景名盒 = (x, 开, 点) => {
+        const 键 = 景风(x)
+        // 2026-12-08：名字框写**显示名**（她自己改过的叫法），没有就用账上的键名；
+        //   键名还是身份，翻面看的是同一条（景开 也按 x.名 记）。
+        const 叫 = x.显示 || x.名
+        return h('span', {
+          'data-name-box': 键,
+          onClick: 点,
+          title: x.看法 ? '点开看我对这个' + (x.类 || '景物') + '的看法' : '点开看详情',
+          style: { cursor: 'pointer', backgroundColor: 景风表[键].框底 },
+        }, h('span', { 'data-name': 键 }, 叫))
+      }
+      const 签 = h('div', { 'data-em-seg': '' },
+        ['人际', '场景', '物品'].map((k) => h('button', {
+          key: k, 'data-on': 景页 === k ? '' : undefined,
+          onClick: () => set景页(k),
+        }, k)))
+      if (景页 !== '人际') {
+        return h('div', { 'data-em-sec': '', style: { marginTop: 0 } },
+          签,
+          // 搜索栏：跟【人际】那条同一个外形，也贴顶不动
+          h('div', { 'data-em-searchbar': '' },
+            h('input', {
+              'data-em-input': '',
+              type: 'search',
+              placeholder: '搜关键词：名称、别名、俗名',
+              value: 景搜,
+              onChange: (e) => set景搜(e.target.value),
+            })),
+          h('div', { 'data-em-hero': '' },
+            h('div', { 'data-em-big': '' }, 景页 + '列表'),
+            // 2026-12-07 晚（主人定的）：这三句跟着页签走 —— 场景页说「场景关系」，物品页说「物品关系」
+            h('div', { 'data-em-note': '' }, '「' + 景页 + '关系」按会话各一列，选中哪个会话，就看那个会话的' + 景页 + '关系列表'),
+            h('div', { 'data-em-note': '' }, '「' + 景页 + '关系」分为四根轴，好恶、吸引、惧怕与熟悉，四轴之间增减关系完全独立'),
+            h('div', { 'data-em-note': '' }, '此为判定分寸之参考，而非令大肥鱼演戏'),
+            ...(景搜.trim() ? [h('div', { 'data-em-note': '' }, '筛出 ' + 景们.length + ' 条（清空搜索框显示全部）')] : [])),
+          ...(景们.length
+            ? 景们.map((x) => {
+              const 翻 = 景开 === x.名
+              return h('div', { key: x.名, 'data-em-flip': '', 'data-open': 翻 ? '' : undefined, style: { marginTop: 12 } },
+                h('div', { 'data-em-flip-inner': '' },
+                  h('div', { 'data-em-flip-front': '', style: { display: 'flex', flexDirection: 'column', gap: 6 } },
+                    h('div', { 'data-em-meta': '', style: { marginBottom: 2 } },
+                      景名盒(x, 翻, () => set景开(翻 ? '' : x.名)),
+                      // 2026-12-08（主人定的）：名字框右边不再写「场景 / 物品」——
+                      //   页签上就写着这个页是场景还是物品，卡上再写一遍是重复。
+                      //   类型仍然留在数据里（`类` 还参与筛选和搜索），只是不摆到卡面上。
+                      // 更新 是 ISO 字符串（别的卡那边是数字），先 Date.parse 再交给 多久前 ——
+                      // 直接塞字符串会算出 NaN 天（2026-12-07 头一回渲染就撞上了）。
+                      h('span', {}, x.更新 && Number.isFinite(Date.parse(x.更新)) ? 多久前(Date.parse(x.更新)) : '')),
+                    景轴行('好恶', x.好恶, true),
+                    景轴行('吸引', x.吸引, true),
+                    景轴行('惧怕', x.怕, false),
+                    景轴行('熟悉', x.熟, false)),
+                  // ⚠ 这里必须用 h(背面卡, …) 而不是直接调 背面卡(…)：它里面有 useRef/useState/useEffect，
+                  //   直接调等于把这些 hook 挂在「关系页」身上、还在 map 里变个数 —— React 会当场报
+                  //   「Rendered more hooks than during the previous render」。【人际】那边一直是 h(背面卡, …)。
+                  h(背面卡, {
+                    r: { 名: x.名, 显示: x.名, 看法: x.看法 },
+                    标题: '我对' + (x.显示 || x.名) + '的认知与看法',
+                    // 2026-12-08（主人定的）：卡背面的内外线跟正面名字框同一套 ——
+                    //   外线用边框那两色的呼吸，内线用名字那串渐变；两道线之间那一圈用名字框的底色。
+                    外: { 色: 景风表[景风(x)].边, 动: 景风(x) },
+                    内站: 景风表[景风(x)].名色,
+                    框底: 景风表[景风(x)].框底,
+                    内动: true,
+                    // 2026-12-07 晚（主人定的）：背面只放「认知与看法」，**不显示系统推过什么**——
+                    //   推了多少、为什么，留在数据里和 diag.log 里，查得到但不上卡面。
+                    // 2026-12-07 晚（主人定的）：背面不写「类型」（页签已经写着场景 / 物品了，重复）；
+                    //   「更新」改成跟【人际】一样的「记录时间」，而且写**相对时间**（9 天前），不写完整日期。
+                    附注: [
+                      ['记录时间', x.更新 && Number.isFinite(Date.parse(x.更新)) ? 多久前(Date.parse(x.更新)) : '（时间没记下来）'],
+                      ...(Array.isArray(x.别名) && x.别名.length ? [['别名', x.别名.join('、')]] : []),
+                    ],
+                    时间行: null,
+                    onClose: () => set景开(''),
+                  })))
+            })
+            : [h('div', { 'data-em-note': '' }, 景搜.trim()
+              ? '没有对得上「' + 景搜.trim() + '」的' + 景页 + '（清空搜索框显示全部）'
+              : '还没记下这个' + (景页 === '场景' ? '场景' : '物品') + ' —— 用 emo_scene 记一条试试')]))
+      }
       // 一条轴 = 名字在左上、分数在右上、条子在下（和「心情」的 14 条一个样子）
       const 轴行 = (key, 名, 值, 条子) => h('div', { key, style: { display: 'flex', flexDirection: 'column', gap: 4 } },
         h('div', { 'data-em-row': '' }, h('span', {}, 名), h('span', {}, 百分(值) + '%')),
         条子)
       return h('div', { 'data-em-sec': '', style: { marginTop: 0 } },
+        签,
         // 搜索栏：贴在顶上，往下滚也不动（和【记忆】那条同一个外形）
         h('div', { 'data-em-searchbar': '' },
           h('input', {
@@ -338,9 +681,9 @@ window.__ModuleLoader__.load({
             onChange: (e) => set搜(e.target.value),
           })),
         h('div', { 'data-em-hero': '' },
-          h('div', { 'data-em-big': '' }, '关系列表'),
-          h('div', { 'data-em-note': '' }, '「关系」按会话各一本：选中哪个会话，就看那个会话对每个人的看法（不会串到别的会话）'),
-          h('div', { 'data-em-note': '' }, '「关系」分为三条轴，亲近、敌视与信任，前两轴之间的关联度可调，信任轴则完全独立'),
+          h('div', { 'data-em-big': '' }, '人际列表'),
+          h('div', { 'data-em-note': '' }, '「人际关系」按会话各一列，选中哪个会话，就看那个会话的人际关系列表'),
+          h('div', { 'data-em-note': '' }, '「人际关系」分为三根轴，亲近、敌视与信任，前两轴之间的关联度可调，信任轴则完全独立'),
           h('div', { 'data-em-note': '' }, '此为判定分寸之参考，而非令大肥鱼演戏'),
           ...(搜.trim() ? [h('div', { 'data-em-note': '' }, '筛出 ' + 看着的.length + ' 条（清空搜索框显示全部）')] : [])),
         ...(看着的.length
@@ -471,8 +814,10 @@ window.__ModuleLoader__.load({
             }),
           ] : [])),
         h('div', { 'data-em-back-body': '' },
-          h('div', { style: { fontSize: 11, letterSpacing: '.04em', opacity: 0.55 } }, '我对' + (r.显示 || r.名) + '的认知与看法'),
+          h('div', { style: { fontSize: 11, letterSpacing: '.04em', opacity: 0.55 } }, props.标题 || ('我对' + (r.显示 || r.名) + '的认知与看法')),
           h('div', {}, r.看法 || '（还没写过）'),
+          // 景物卡用：背面底下补几行小字（类型 / 更新），人际那边不传就没有
+          ...(Array.isArray(props.附注) ? props.附注.map(([k, v], k2) => h('div', { key: 'note' + k2, style: { fontSize: 11, opacity: 0.5 } }, k + '：' + v)) : []),
           r.全名 && r.全名 !== r.名 ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '她自己认可的名字：' + r.全名) : null,
           // 虚构角色写「来源」（出自哪本书 / 哪部剧 / 哪个神话体系）；真人写「账号」
           r.虚构
@@ -481,9 +826,12 @@ window.__ModuleLoader__.load({
               : (r.名 && r.名 !== (r.显示 || '') ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '账号：' + r.名) : null)),
           // 「记录时间」= 这条看法最后一次写下 / 改动的时间（看法于）——2026-12-01 小明确认：
           // 取的是看法的时间没错，但标签就用「记录时间」，别另起名字。
-          r.看法于
-            ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '记录时间：' + 多久前(r.看法于))
-            : (r.看法 ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '记录时间：（时间没记下来）') : null),
+          // 景物卡（2026-12-07）传 时间行: null，这一行就不显示（那份账不记看法的时间）。
+          props.时间行 === null
+            ? null
+            : (r.看法于
+              ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '记录时间：' + 多久前(r.看法于))
+              : (r.看法 ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '记录时间：（时间没记下来）') : null)),
           r.备注 ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '备注：' + r.备注) : null,
           r.听闻 ? h('div', { style: { fontSize: 11, opacity: 0.5 } }, '还没打过交道，只是听人说起过') : null,
           h('div', { style: { fontSize: 11, opacity: 0.4, marginTop: 'auto' } }, '点一下翻回正面')))
@@ -1323,6 +1671,14 @@ window.__ModuleLoader__.load({
             h('span', {}, '把「眼前这人」写进每轮注入'),
             h('input', { type: 'checkbox', checked: 配.关系进注入 === true, onChange: (e) => 存({ 关系进注入: e.target.checked }) })),
           h('div', { 'data-em-note': '' }, '默认关：注入已经够长了，先只让判定知道。'),
+          h(文本, {
+            键: '自己名字', 名: '她自己的称呼（逗号分隔）', 值: 配.自己名字, 存: 改, 占位: '比如 大肥鱼,小肥鱼',
+            说明: '判定偶尔会把这些当成「别人」写进二手印象，关系账里就会冒出她自己的一张卡。列在这里的名字不会被记成别人（账上已有一张真人卡时除外）。',
+          }),
+          h(文本, {
+            键: '通用称呼', 名: '通用称呼（逗号分隔）', 值: 配.通用称呼, 存: 改, 占位: '比如 小鱼,团长',
+            说明: '很多鲸鱼娘都会有的外号。这些名字对不上账上唯一一个人时，不建卡，只在下一轮注入里提一句「拿不准就问一句」。她也能用 emo_common 自己加 / 去 / 看。',
+          }),
           h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
             h('span', {}, '提醒还没写「看法」的人'),
             h('input', { type: 'checkbox', checked: 配.看法提醒 !== false, onChange: (e) => 存({ 看法提醒: e.target.checked }) })),
@@ -1332,7 +1688,19 @@ window.__ModuleLoader__.load({
           h(数字, { 键: '关系半衰天', 名: '多久淡一半（天）', 值: 配.关系半衰天, 步: 5, 存: 改, 说明: '多久没说话，亲近/敌视就掉到离中性一半；敌意掉得慢 2.5 倍（记仇比记好持久）' }),
           h(数字, { 键: '关系信半衰天', 名: '信任淡一半（天）', 值: 配.关系信半衰天, 步: 10, 存: 改, 说明: '信任掉得比亲近慢——它是靠时间攒的' }),
           h(数字, { 键: '关系归档天', 名: '多久没说话才淡忘（天）', 值: 配.关系归档天, 步: 10, 存: 改, 说明: '超过这么多天、而且已经淡了的，标成淡忘（数据留着，再说一句话就回来）；主人永不被淡忘' }),
-          h(数字, { 键: '关系归档强度', 名: '淡到什么程度才淡忘', 值: 配.关系归档强度, 存: 改, 说明: '离中性多近才算「已经淡了」；越小越严格' })),
+          h(数字, { 键: '关系归档强度', 名: '淡到什么程度才淡忘', 值: 配.关系归档强度, 存: 改, 说明: '离中性多近才算「已经淡了」；越小越严格' }),
+          // 景物（2026-12-07 晚，主人定的）：它算「关系」底下的一小节，跟「三根轴的耦合」「遗忘」平级，
+          // 不再单独占一节（原来写成 data-em-h 的「景物设置」，现在改成 data-em-h2 的小标题）。
+          h('div', { 'data-em-h2': '' }, '景物（场景 / 物品）'),
+          h('div', { 'data-em-note': '' }, '她对场景 / 物品的四根轴：好恶 / 吸引 / 惧怕 / 熟悉。平时是她自己用 emo_scene 记；下面这些是「系统替她往前推一小步」的参数 —— 只有她这一轮真的提到那条景物、而且这件事够剧烈，才会推。推了什么记在那一条的 `系统推` 和 diag.log 里（不上卡面）。'),
+          h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
+            h('span', {}, '系统替她微调景物（提到时才推）'),
+            h('input', { type: 'checkbox', checked: 配.景物自动推 !== false, onChange: (e) => 存({ 景物自动推: e.target.checked }) })),
+          h(数字, { 键: '景物推基础', 名: '平时一小步', 值: 配.景物推基础, 步: 0.005, 存: 改, 说明: '0~1 的轴上一小步有多大；默认 0.02' }),
+          h(数字, { 键: '景物推上限', 名: '最剧烈时一步', 值: 配.景物推上限, 步: 0.01, 存: 改, 说明: '事很剧烈时一步最多多大；默认 0.12' }),
+          h(数字, { 键: '景物推置信', 名: '判定置信门槛', 值: 配.景物推置信, 步: 5, 存: 改, 说明: '这一轮判定的置信低于它就不推；默认 40' }),
+          h(数字, { 键: '景物推相关', 名: '跟这条景物多相关才推', 值: 配.景物推相关, 步: 0.05, 存: 改, 说明: '小模型说「这句话跟它有多直接的关系」，低于这个就不推（只是顺口提到那种）；默认 0.35' }),
+          h(数字, { 键: '景物推每天', 名: '同一条一天最多推几次', 值: 配.景物推每天, 步: 1, 存: 改, 说明: '默认 5；推了什么在那条景物的「系统推」里留档' })),
         h('div', { 'data-em-sec': '' },
           h('div', { 'data-em-h': '' }, '记忆设置'),
           h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
@@ -1386,6 +1754,8 @@ window.__ModuleLoader__.load({
           h(数字, { 键: '记忆门槛', 名: '命中门槛', 值: 配.记忆门槛, 存: 改, 说明: '检索分低于它就不注入；调低更爱想起，但容易想起不相干' }),
           h(数字, { 键: '一次想起几条', 名: '一次想起几条（1–5）', 值: 配.一次想起几条, 步: 1, 存: 改, 说明: '一轮最多注入几条记忆，上限 5' }),
           h(数字, { 键: '重复间隔分钟', 名: '同一条多久内不重复（分钟）', 值: 配.重复间隔分钟, 步: 1, 存: 改, 说明: '同一条记忆在这个时间内不重复想起' }),
+          h(数字, { 键: '自发间隔天', 名: '忽然想起：同一条隔几天', 值: 配.自发间隔天 ?? 7, 步: 1, 存: 改, 说明: '默认 7 天；隔得太短会老想起同一件' }),
+          h(数字, { 键: '自发年龄指数', 名: '忽然想起：年龄折扣', 值: 配.自发年龄指数 ?? 0.5, 步: 0.1, 存: 改, 说明: '0 = 不看年龄；0.5 = 默认（越久越难，但留长尾）；越大越偏近期' }),
           h(数字, { 键: '每天记忆上限', 名: '每天最多想起（0 = 不限）', 值: 配.每天记忆上限, 步: 1, 存: 改, 说明: '一天最多想起几次；0 = 不限' }),
           h(数字, { 键: '半衰期天', 名: '新鲜度半衰期（天）', 值: 配.半衰期天, 步: 1, 存: 改, 说明: '新鲜度多久掉一半；越大越偏爱旧记忆' }),
           h('div', { 'data-em-h2': '' }, '检索打分权重'),

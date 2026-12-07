@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-heart",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "铸心：PAD 情绪场 + 带情感指纹的记忆 + 她自己的主观评分（fork 自 xsy822/dsh-emotion-memory 0.1.4）",
   "type": "module",
   "main": "lib/index.js",
@@ -52,7 +52,7 @@
     "url": "https://github.com/endlessstary/dsh-whale-heart.git"
   },
   "homepage": "https://github.com/endlessstary/dsh-whale-heart#readme",
-  "author": "fork by 琉璃千忆的运维（上游作者 xiaoshiyan）",
+  "author": "铸心的维护者（上游作者 xiaoshiyan）",
   "dependencies": {},
   "optionalDependencies": {
     "onnxruntime-node": "^1.31.1",
