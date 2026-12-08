@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-heart",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "铸心：PAD 情绪场 + 带情感指纹的记忆 + 她自己的主观评分（fork 自 xsy822/dsh-emotion-memory 0.1.4）",
   "type": "module",
   "main": "lib/index.js",
@@ -42,7 +42,8 @@
     "CHANGELOG.md",
     "docs/注入顺序约定.md",
     "检查安装.mjs",
-    "LICENSE-鱼的记忆"
+    "LICENSE-鱼的记忆",
+    "docs/联动清单.md"
   ],
   "engines": {
     "dsh": ">=0.2.1-rc.2"
