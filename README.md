@@ -154,7 +154,7 @@
 - **`emo_recall` 按需展开**（0.7.0）：注入里每条只带一小段（忘了细节还会更短），
   想问「那次到底怎么说的」就按编号（`em…` / `mm…`）或几个关键词取全文——完整正文、当时的指纹
   （补盖的标「后来补的」）、出处（哪个会话第几条）和原话（同会话且消息还在事件流里时；会剥掉 DSH 自己塞的时间说明和
-  `<system-reminder>`，只留人说的那句）。
+  `<system-reminder>`，只留人说的那句）。**结果里每条都带编号**（`[em…]` / `[mm…]`），`emo_link` / `emo_weight` 那些要用它。
   关键词这条路门槛放宽，装了本地语义模型时会按意思找（换个说法也找得到），字面分和语义分分开标。只读，不改记忆。
   空手时会说「没有找到完全对得上的」，并给一句怎么换词；**只对上一两个词的弱结果会标「（弱匹配：只对上了「X」「Y」，
   可能不是你要找的那条）」**，段末再给「换这几个词试试：…」——别让一条 0.4 分的记录冒充「我记得」（0.7.3 起）。
@@ -305,7 +305,7 @@ dsh plugin --profile web add dsh-whale-heart
 
 ```bash
 # 从 GitHub Release 装（指定版本）
-dsh plugin --profile web add https://github.com/endlessstary/dsh-whale-heart/releases/download/v0.7.4/dsh-whale-heart-0.7.4.tgz
+dsh plugin --profile web add https://github.com/endlessstary/dsh-whale-heart/releases/download/v0.7.5/dsh-whale-heart-0.7.5.tgz
 ```
 
 也可以直接从仓库装（跟 main 走）：
