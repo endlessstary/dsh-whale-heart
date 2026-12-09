@@ -163,30 +163,37 @@ window.__ModuleLoader__.load({
   background-image:linear-gradient(90deg in oklab,#0B3018 0%,#2F7448 55%,#BCD5AC 100%);}
 /* 扫光反过来扫：右 → 左 */
 [data-em-fill][data-axis="好"][data-neg] [data-em-sheen]{animation-direction:reverse;}
-/* 吸引（2026-12-07 晚，按主人给的色）：0% 到 +100% 从左往右「浅 → 深」——
-   羊绒 #EAEBEB → 月苍白 #F9F6E5 → 阳光色 #FADE85 → 丝雀金 #FFDE75 → 小麦金 #F8DF70 →
-   春日粉 #E596BC → 玫瑰粉 #E17F93
+/* 吸引（2026-12-07 晚，按主人给的色；2026-12-09 改成「金 → 白 → 粉」从左往右）——
+   丝雀金 #FFDE75 → 小麦金 #F8DF70 → 过渡 #FCEAAD → 月苍白 #F9F6E5 → 羊绒那族 #F3F0E4 →
+   白转粉过渡 #EFC4C8 → 春日粉 #E596BC → 玫瑰粉 #E17F93
    （琥珀那几版主人试过后决定不用；冰激凌粉 #FFB6C1 夹在两个更深的颜色之间不好看，当晚也去掉了。）
    2026-12-07 晚再调：金色那段收窄、粉色整体左移；后来又按主人要求把「白 → 金」这一段抹平 ——
-   **去掉阳光色 #FADE85**（它和丝雀金几乎只差色相），在月苍白和丝雀金之间加一个过渡色 #FCEAAD，
-   并把这一段加密取样（其他段 4 点、白到金这两段各 8 点），白转金不再是一下跳过去。
+   去掉阳光色 #FADE85（它和丝雀金几乎只差色相），在月苍白和丝雀金之间加一个过渡色 #FCEAAD。
+   2026-12-09（主人要的）：把金和白掉个个——金在左、白在中间、粉仍在右，锚点重算成 9 段、51 个取样点。
    特效跟好恶正半段一样：色带钉住、白光从左往右扫 + 白云；低分同样切「混合版」。
    负的那一半（想躲开）还用原来那族冷蓝，主人说以后再说。 */
 [data-em-fill][data-axis="吸"]{
   /* 锚点之间按 smoothstep 加密（脚本算的，别手调；改颜色时连锚点一起重算） */
   background-image:linear-gradient(90deg,
-    #EAEBEB 0%,#ECEDEA 3%,#F2F1E8 6%,#F7F4E6 9%,#F9F6E5 12%,
-    #F9F5E3 14%,#F9F4DC 16%,#FAF2D3 17%,#FBF0C9 19%,#FBEEBF 21%,
-    #FCECB6 23%,#FCEBAF 24%,#FCEAAD 26%,#FCE9AB 28%,#FCE8A4 30%,
-    #FDE69B 32%,#FEE491 34%,#FEE287 36%,#FFE07E 38%,#FFDF77 40%,
-    #FFDE75 42%,#FEDE74 47%,#FCDF73 51%,#F9DF71 56%,#F8DF70 60%,
-    #F5D47C 65%,#EFBB96 70%,#E8A1B0 75%,#E596BC 80%,
-    #E492B6 85%,#E38BA8 90%,#E28399 95%,#E17F93 100%);
+    #FFDE75 0%,#FFDE76 1.5%,#FFDF79 3%,#FEE07E 4.5%,#FEE184 6%,
+    #FDE28B 7.5%,#FCE391 9%,#FCE497 10.5%,#FBE59C 12%,#FBE69F 13.5%,
+    #FBE6A0 15%,#FBE6A1 16.5%,#FBE7A5 18%,#FAE8AA 19.5%,#FAEAAF 21%,
+    #F9EBB6 22.5%,#F8ECBD 24%,#F8EEC2 25.5%,#F7EFC7 27%,#F7F0CB 28.5%,
+    #F7F0CC 30%,#F7F0CD 31.5%,#F7F1D0 33%,#F8F2D4 34.5%,#F8F3D9 36%,
+    #F8F4DD 37.5%,#F9F5E1 39%,#F9F6E4 40.5%,#F9F6E5 42%,#F9F6E5 43.5%,
+    #F9F5E5 45%,#F8F5E5 46.5%,#F8F4E5 48%,#F7F4E6 49.5%,#F7F3E6 51%,
+    #F6F2E6 52.5%,#F6F2E6 54%,#F6F2E6 55.5%,#F6F1E5 57%,#F5EEE4 58.5%,
+    #F4EAE3 60%,#F4E7E2 61.5%,#F3E3E0 63%,#F2DFDF 64.5%,#F1DCDE 66%,
+    #F1DBDD 67.5%,#F1DADD 69%,#F0D6DA 70.5%,#EFD0D7 72%,#EEC9D2 73.5%,
+    #EDC0CE 75%,#EBB7C9 76.5%,#EAB0C4 78%,#E9AAC1 79.5%,#E8A6BE 81%,
+    #E8A5BE 82.5%,#E8A4BD 84%,#E7A1BA 85.5%,#E79EB6 87%,#E69AB1 88.5%,
+    #E595AC 90%,#E490A7 91.5%,#E38CA1 93%,#E3879D 94.5%,#E28498 96%,
+    #E18195 97.5%,#E17F93 99%,#E17F93 100%);
   background-size:100% 100%;background-repeat:no-repeat;animation:none;
   border-radius:5px;position:relative;overflow:hidden;}
 [data-em-fill][data-axis="吸"][data-soft]{
-  background-image:linear-gradient(90deg,#F3F0E4 0%,#FFD98A 45%,#E17F93 100%);
-  background-image:linear-gradient(90deg in oklab,#F3F0E4 0%,#FFD98A 45%,#E17F93 100%);}
+  background-image:linear-gradient(90deg,#FFD98A 0%,#F3F0E4 55%,#E17F93 100%);
+  background-image:linear-gradient(90deg in oklab,#FFD98A 0%,#F3F0E4 55%,#E17F93 100%);}
 /* 吸引轴的负半段（想躲开）：2026-12-07 晚主人给的那张紫图取色 ——
    从最左 -100%（近黑紫 #0A0813）往右到 0%（月苍白 #F9F6E5），「深 → 浅」。
    图里其实有五六档（近黑 #0A0813 / 深靛 #1A1227 / 中紫 #2F234B / 亮紫 #583E7B / 淡紫 #C68CC6
@@ -235,13 +242,13 @@ window.__ModuleLoader__.load({
 [data-name-box="熟"]{animation-name:jb-shu;}
 @keyframes jb-hao-zheng{from{border-color:#B9E9EC}to{border-color:#FBB957}}
 @keyframes jb-hao-fu{from{border-color:#BCD5AC}to{border-color:#165F39}}
-@keyframes jb-xi-zheng{from{border-color:#F3F0E4}to{border-color:#E17F93}}
+@keyframes jb-xi-zheng{from{border-color:#FFDE75}to{border-color:#E17F93}}
 @keyframes jb-xi-fu{from{border-color:#C68CC6}to{border-color:#583E7B}}
 @keyframes jb-ju{from{border-color:#83AACB}to{border-color:#101216}}
 @keyframes jb-shu{from{border-color:#FCF3E2}to{border-color:#715450}}
 [data-name="好正"]{background-image:linear-gradient(90deg,#B9E9EC,#F8CDD0,#FBB957);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
 [data-name="好负"]{background-image:linear-gradient(90deg,#BCD5AC,#518F5C,#165F39,#042509);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
-[data-name="吸正"]{background-image:linear-gradient(90deg,#F3F0E4,#FFD98A,#E17F93);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
+[data-name="吸正"]{background-image:linear-gradient(90deg,#FFDE75,#F9F6E5,#E17F93);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
 [data-name="吸负"]{background-image:linear-gradient(90deg,#C68CC6,#865D9F,#583E7B,#0A0813);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
 [data-name="惧"]{background-image:linear-gradient(90deg,#BFD8E8,#83AACB,#15223A,#101216);animation:em-drift 18s ease-in-out infinite alternate;color:transparent;}
 [data-name="熟"]{background-image:linear-gradient(90deg,#E6DAC8,#A08A85,#715450,#3B2A26);animation:em-drift 16s ease-in-out infinite alternate;color:transparent;}
@@ -254,7 +261,7 @@ window.__ModuleLoader__.load({
 [data-em-flip-back] polygon[data-em-line="熟"]{animation:jl-shu 9s ease-in-out infinite alternate;}
 @keyframes jl-hao-zheng{from{stroke:#B9E9EC}to{stroke:#FBB957}}
 @keyframes jl-hao-fu{from{stroke:#BCD5AC}to{stroke:#165F39}}
-@keyframes jl-xi-zheng{from{stroke:#F3F0E4}to{stroke:#E17F93}}
+@keyframes jl-xi-zheng{from{stroke:#FFDE75}to{stroke:#E17F93}}
 @keyframes jl-xi-fu{from{stroke:#C68CC6}to{stroke:#583E7B}}
 @keyframes jl-ju{from{stroke:#83AACB}to{stroke:#101216}}
 @keyframes jl-shu{from{stroke:#FCF3E2}to{stroke:#715450}}
@@ -426,6 +433,7 @@ window.__ModuleLoader__.load({
       const [景页, set景页] = React.useState('人际')   // 人际 / 场景 / 物品（2026-12-07）
       const [景搜, set景搜] = React.useState('')   // 景物那边（场景 / 物品）自己的搜索框，跟人际那个分开记
       const [景开, set景开] = React.useState('')   // 翻开的那张景物卡（一次只翻一张）
+      const [看图, set看图] = React.useState('')   // 「查看图像」弹出来的那张图（图库 id，2026-12-09）
       const 百分 = (v) => Math.round(Number(v) * 100)
       // 名字的颜色跟着「最高的那条轴」走：亲/信 用渐变（会流动）；
       // 敌 用「已经解开的那几格」拼成的渐变（52% = 前三格，25% = 前两格）。
@@ -474,8 +482,18 @@ window.__ModuleLoader__.load({
       const 命中 = (r, q) => {
         const s = String(q || '').trim().toLowerCase()
         if (!s) return true
+        // 类别（2026-12-09，主人提的）：人际卡没有标签，它的「类别」是这三种身份状态——
+        //   主人 / 传闻（还没打过交道，只听过人说）/ 虚构（书剧游戏里的角色）；
+        //   剩下的是普通的「认识的人」。这几个词都能搜。
+        // ⚠ 主人看 r.主（排行 那边算好带下来的），别在这里读配置——关系页拿不到 `配`。
+        const 类 = [
+          r.主 ? '主人' : '',
+          r.听闻 ? '传闻 听闻' : '',
+          r.虚构 ? '虚构' : '',
+          (!r.听闻 && !r.虚构) ? '认识 熟人 真人' : '',
+        ].join(' ')
         return [
-          r.名, r.昵称, r.显示, r.全名, r.括号,
+          r.名, r.昵称, r.显示, r.全名, r.括号, 类,
           Array.isArray(r.账号) ? r.账号.join(' ') : r.账号,
         ].some((x) => String(x || '').toLowerCase().includes(s))
       }
@@ -491,6 +509,7 @@ window.__ModuleLoader__.load({
         const s = String(q || '').trim().toLowerCase()
         if (!s) return true
         return [x.名, x.显示, x.类, x.看法, x.好恶话, x.吸引话, x.怕话, x.熟话,
+          ...(Array.isArray(x.标签) ? x.标签 : []),
           ...(Array.isArray(x.别名) ? x.别名 : [])]
           .some((v) => String(v || '').toLowerCase().includes(s))
       }
@@ -564,7 +583,7 @@ window.__ModuleLoader__.load({
       const 景风表 = {
         好正: { 名色: ['#B9E9EC', '#F8CDD0', '#FBB957'], 框底: '#26231E', 边: '#FBB957' },
         好负: { 名色: ['#BCD5AC', '#518F5C', '#165F39', '#042509'], 框底: '#FFFEF8', 边: '#165F39' },
-        吸正: { 名色: ['#F3F0E4', '#FFD98A', '#E17F93'], 框底: '#26231E', 边: '#E17F93' },
+        吸正: { 名色: ['#FFDE75', '#F9F6E5', '#E17F93'], 框底: '#26231E', 边: '#FFDE75' },
         吸负: { 名色: ['#C68CC6', '#865D9F', '#583E7B', '#0A0813'], 框底: '#FFFEF8', 边: '#583E7B' },
         惧: { 名色: ['#BFD8E8', '#83AACB', '#15223A', '#101216'], 框底: '#FFFEF8', 边: '#101216' },
         熟: { 名色: ['#E6DAC8', '#A08A85', '#715450', '#3B2A26'], 框底: '#FDFBEE', 边: '#715450' },
@@ -608,7 +627,7 @@ window.__ModuleLoader__.load({
             h('input', {
               'data-em-input': '',
               type: 'search',
-              placeholder: '搜关键词：名称、别名、俗名',
+              placeholder: 景页 === '物品' ? '搜关键词：名称、别名、俗名、类别' : '搜关键词：名称、别名、俗名',
               value: 景搜,
               onChange: (e) => set景搜(e.target.value),
             })),
@@ -627,6 +646,11 @@ window.__ModuleLoader__.load({
                   h('div', { 'data-em-flip-front': '', style: { display: 'flex', flexDirection: 'column', gap: 6 } },
                     h('div', { 'data-em-meta': '', style: { marginBottom: 2 } },
                       景名盒(x, 翻, () => set景开(翻 ? '' : x.名)),
+                      // 分类标签（2026-12-09，主人定的）：名字框右边、相对时间前面，跟人际卡那个「听闻」同一处。
+                      //   只显示她自己标过的；没标就什么都不显示（不替她判断，也不默认成器具）。
+                      ...(Array.isArray(x.标签) && x.标签.length
+                        ? [h('span', { key: '标签', style: { opacity: 0.75 } }, x.标签.join(' · '))]
+                        : []),
                       // 2026-12-08（主人定的）：名字框右边不再写「场景 / 物品」——
                       //   页签上就写着这个页是场景还是物品，卡上再写一遍是重复。
                       //   类型仍然留在数据里（`类` 还参与筛选和搜索），只是不摆到卡面上。
@@ -642,6 +666,9 @@ window.__ModuleLoader__.load({
                   //   「Rendered more hooks than during the previous render」。【人际】那边一直是 h(背面卡, …)。
                   h(背面卡, {
                     r: { 名: x.名, 显示: x.名, 看法: x.看法 },
+                    // 挂的图（2026-12-09）：有图，背面右上角才出现「查看图像」。
+                    图: x.图,
+                    看图: (id) => set看图(id),
                     标题: '我对' + (x.显示 || x.名) + '的认知与看法',
                     // 2026-12-08（主人定的）：卡背面的内外线跟正面名字框同一套 ——
                     //   外线用边框那两色的呼吸，内线用名字那串渐变；两道线之间那一圈用名字框的底色。
@@ -663,7 +690,20 @@ window.__ModuleLoader__.load({
             })
             : [h('div', { 'data-em-note': '' }, 景搜.trim()
               ? '没有对得上「' + 景搜.trim() + '」的' + 景页 + '（清空搜索框显示全部）'
-              : '还没记下这个' + (景页 === '场景' ? '场景' : '物品') + ' —— 用 emo_scene 记一条试试')]))
+              : '还没记下这个' + (景页 === '场景' ? '场景' : '物品') + ' —— 用 emo_scene 记一条试试')]),
+          // 「查看图像」的弹层（2026-12-09）：点卡背右上角那个键打开；点背景关掉。
+          看图
+            ? h('div', {
+              style: { position: 'fixed', inset: 0, zIndex: 9999, background: 'rgba(0,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, cursor: 'zoom-out' },
+              onClick: () => set看图(''),
+            },
+              h('img', {
+                src: '/dsh-whale-heart/photo?id=' + encodeURIComponent(看图),
+                alt: '图像',
+                style: { maxWidth: '92vw', maxHeight: '88vh', borderRadius: 10, boxShadow: '0 10px 48px rgba(0,0,0,.55)', cursor: 'default' },
+                onClick: (e) => e.stopPropagation(),
+              }))
+            : null)
       }
       // 一条轴 = 名字在左上、分数在右上、条子在下（和「心情」的 14 条一个样子）
       const 轴行 = (key, 名, 值, 条子) => h('div', { key, style: { display: 'flex', flexDirection: 'column', gap: 4 } },
@@ -676,7 +716,7 @@ window.__ModuleLoader__.load({
           h('input', {
             'data-em-input': '',
             type: 'search',
-            placeholder: '搜关键词：名字、昵称、账号',
+            placeholder: '搜关键词：名字、昵称、账号、类别',
             value: 搜,
             onChange: (e) => set搜(e.target.value),
           })),
@@ -814,7 +854,16 @@ window.__ModuleLoader__.load({
             }),
           ] : [])),
         h('div', { 'data-em-back-body': '' },
-          h('div', { style: { fontSize: 11, letterSpacing: '.04em', opacity: 0.55 } }, props.标题 || ('我对' + (r.显示 || r.名) + '的认知与看法')),
+          h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
+            h('div', { style: { fontSize: 11, letterSpacing: '.04em', opacity: 0.55, flex: 1 } }, props.标题 || ('我对' + (r.显示 || r.名) + '的认知与看法')),
+            // 「查看图像」（2026-12-09，主人定的）：只给挂了图的卡——图是图库里的 id，
+            //   点一下由关系页那层弹出来（一图一卡，所以一次就一张）。
+            props.图
+              ? h('button', {
+                style: { flex: 'none', padding: '2px 8px', borderRadius: 6, border: '1px solid rgba(128,128,128,.35)', background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 11 },
+                onClick: (e) => { e.stopPropagation(); props.看图 && props.看图(props.图) },
+              }, '查看图像')
+              : null),
           h('div', {}, r.看法 || '（还没写过）'),
           // 景物卡用：背面底下补几行小字（类型 / 更新），人际那边不传就没有
           ...(Array.isArray(props.附注) ? props.附注.map(([k, v], k2) => h('div', { key: 'note' + k2, style: { fontSize: 11, opacity: 0.5 } }, k + '：' + v)) : []),
@@ -2237,6 +2286,11 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
       //   「已删掉的」那一栏原来只有「一条条清」和「全清空」→ 补一个**批量清掉** ✓
       //   ⚠ 这个是**真销毁**（不是收起来）→ 界面必须问两遍 ✓
       const [选中清, set选中清] = React.useState({}) // 「已删」里勾了哪些
+      const [删搜, set删搜] = React.useState('') // 「已删记忆」那一栏自己的搜索框（2026-12-09）
+      const [删全部, set删全部] = React.useState(false) // 「已删记忆」要不要一次画完（2026-12-09：超过 200 条也分页）
+      const [showSuperseded, setShowSuperseded] = React.useState(false) // 「已被取代」那一栏默认收起（2026-12-09：跟另外两栏一致）
+      const [取代搜, set取代搜] = React.useState('') // 「已被取代」那一栏自己的搜索框（2026-12-09）
+      const [取代全部, set取代全部] = React.useState(false) // 「已被取代」要不要一次画完（2026-12-09：超过 200 条也分页）
       const [批清问, set批清问] = React.useState(false)
       // ⭐⭐ 2026-09-23（反馈「这里没有批量找回呀」）：批量找回的确认
       const [批回问, set批回问] = React.useState(false)
@@ -2877,6 +2931,11 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
           )
 
         const 已删 = s.deleted || []
+        // 2026-12-09（主人提的）：「已删记忆」也有自己的搜索框了 —— 只筛显示的，不影响「清空」的清全部。
+        const 删搜词 = 删搜.trim().toLowerCase()
+        const 已删看 = 删搜词
+          ? 已删.filter((m) => String((m && m.text) || '').toLowerCase().includes(删搜词))
+          : 已删
         // ⭐⭐ 2026-09-24（她说的「那已被取代应该回回收站呀」）：
         //   被取代的**从主列表挪走**，收进「已删掉的」那一栏 ✓
         //   理由：它们已经不再被注入了，跟「收起来的」是一个性质，
@@ -2889,6 +2948,11 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
         //   → 所以：**显示上**收进回收站，**数据上**还留在 memories 里，
         //     只是带一个「已被取代」的旗子 ✓
         const 被取代的 = (s.memories || []).filter((m) => m.已被取代)
+        // 2026-12-09（主人提的）：「已被取代」也有自己的搜索框了 —— 只筛显示的。
+        const 取代词 = 取代搜.trim().toLowerCase()
+        const 取代看 = 取代词
+          ? 被取代的.filter((m) => String((m && m.text) || '').toLowerCase().includes(取代词))
+          : 被取代的
         const 活着的 = (s.memories || []).filter((m) => !m.已被取代)
 
         // ---- 记忆列表的检索（几百条的时候靠翻是翻不到的）----
@@ -4733,7 +4797,7 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
             React.createElement(
               'div',
               { style: Object.assign({}, S.h, { cursor: 'pointer', margin: 0, flex: 1 }), onClick: () => set看记忆(!看记忆) },
-              (看记忆 ? '▾ ' : '▸ ') + '记忆列表（' + s.memories.length + ' 条）',
+              (看记忆 ? '▾ ' : '▸ ') + '记忆列表（' + 活着的.length + ' 条）',
             ),
             // ⭐⭐ 2026-09-22（反馈：「查重我们是不是还没做啊？我怎么没有找到按钮」）：
             //   ⚠⚠ 第一次我把它放进了**折叠起来的**记忆列表块里 ——
@@ -4817,8 +4881,7 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
           React.createElement(
             'div',
             { style: Object.assign({}, S.dim, { fontSize: 12, marginTop: 2 }) },
-            '记了时间的 ' + 有时间数 + ' 条 · 没记时间的 ' + 没时间数 + ' 条' +
-              (全局数 || 区域数 ? ' · 全局 ' + 全局数 + ' / 区域 ' + 区域数 : '') +
+            '未被删除亦未被取代的记忆在此处可见' +
               (看层 ? '（现在只看' + 看层 + '层）' : ''),
           ),
           看记忆
@@ -4836,9 +4899,7 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                     value: 搜词,
                     onChange: (e) => set搜词(e.target.value),
                   }),
-                  搜词
-                    ? React.createElement('button', { style: S.btn, onClick: () => set搜词('') }, '清掉')
-                    : null,
+                  // 2026-12-09（主人定的）：搜索框右边不再放「清掉」按钮——要清空直接删字就行。
                   // ⭐⭐ 2026-12-09（主人定的）：这一排改成**按层看** —— 会话 / 区域 / 全局。
                   //   原来这里挤着「看：全部 / 日期 / 补日期 / 补标不淡 / 同一件事只留最新…」，
                   //   一次性的维护键收进「维护」折叠，主位只留三个层 ✓
@@ -5676,14 +5737,18 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                   ? React.createElement(
                       'div',
                       { style: Object.assign({}, S.dim, { fontSize: 12, margin: '0 0 6px' }) },
-                      '这里 ' + 过滤后.length + ' 条 / 共 ' + s.memories.length + ' 条' +
-                        (看层 ? '（只看' + 看层 + '层）' : '') +
+                      (看层
+                        ? '当前仅显示「' + 看层 + '」记忆' + (搜词 ? '（筛出 ' + 过滤后.length + ' 条）' : '')
+                        : '这里 ' + 过滤后.length + ' 条 / 共 ' + s.memories.length + ' 条') +
                         (过滤后.length === 0 ? ' —— 换几个字试试，或者点上面的「会话 / 区域 / 全局」换个层' : ''),
                     )
                   : null,
                 React.createElement(
                   'div',
                   { style: { marginTop: 10 } },
+                  // 2026-12-09（主人提的）：跟【设置】里绑定会话那个框一样 —— 带边框、圆角，列表只在框里上下滚。
+                  React.createElement('div', { style: { border: '1px solid rgba(127,127,127,.28)', borderRadius: 10, padding: 6, background: 'rgba(127,127,127,.03)' } },
+                    React.createElement('div', { 'data-em-scroll': '', style: { maxHeight: 520, overflowY: 'auto', overflowX: 'hidden' } },
                   过滤后.length === 0
                     ? React.createElement(
                         'div',
@@ -5728,19 +5793,19 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                             : null,
                         ]
                       })(),
+                    ),
+                  ),
                 ),
                 过滤后.length > 一次最多画
                   ? React.createElement(
                       'div',
                       { style: { margin: '6px 0 0', fontSize: 12 } },
                       画全部
-                        ? React.createElement('span', { style: S.link, onClick: () => set画全部(false) }, '↑ 收起来（只画前 ' + 一次最多画 + ' 条）')
+                        ? React.createElement('span', { style: S.link, onClick: () => set画全部(false) }, '↑ 再次点击可收起 ' + (过滤后.length - 一次最多画) + ' 条记忆')
                         : React.createElement(
                             'span',
                             { style: S.link, onClick: () => set画全部(true) },
-                            '还有 ' + (过滤后.length - 一次最多画) + ' 条' +
-                              '（更早的）' +
-                              '没画出来 —— 点这里全部显示（多了会卡）',
+                            '还有 ' + (过滤后.length - 一次最多画) + ' 条更早的记忆未显示 —— 点击此处显示全部',
                           ),
                     )
                   : null,
@@ -5749,8 +5814,8 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
           React.createElement(
             'div',
             null,
-            React.createElement('div', { style: Object.assign({}, S.h, { cursor: 'pointer' }), onClick: () => setShowDeleted(!showDeleted) }, (showDeleted ? '▾ ' : '▸ ') + '已删记忆（' + (已删.length + 被取代的.length) + '）'),
-            React.createElement('div', { style: S.dim }, '收起来的记忆不会被注入，但还留着，随时能找回来。'),
+            React.createElement('div', { style: Object.assign({}, S.h, { cursor: 'pointer' }), onClick: () => setShowDeleted(!showDeleted) }, (showDeleted ? '▾ ' : '▸ ') + '已删记忆（' + 已删.length + ' 条）'),
+            React.createElement('div', { style: Object.assign({}, S.dim, { fontSize: 12 }) }, '已删记忆在此处可见，可以恢复，也可以彻底删除'),
             showDeleted
               ? React.createElement(
                   'div',
@@ -5810,7 +5875,16 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                   已删.length > 0 && !(confirm && confirm.kind === 'purgeall') && !批回问 && !(批清问 && 已选清几条 > 0)
                     ? React.createElement(
                         'div',
-                        { style: { margin: '8px 0', display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' } },
+                        // 2026-12-09（主人提的）：跟【记忆列表】那条搜索栏同一个灰框（S.nameBox），
+                        //   搜索框放最左边，后面跟全选 / 批量 / 清空那排按钮。
+                        { style: Object.assign({}, S.nameBox, { margin: '8px 0' }) },
+                        React.createElement('input', {
+                          style: Object.assign({}, S.inp, { flex: 1, width: 'auto', minWidth: 140 }),
+                          placeholder: '搜关键词',
+                          value: 删搜,
+                          onChange: (e) => set删搜(e.target.value),
+                        }),
+                        // 2026-12-09（主人定的）：不放「清掉」按钮，要清空直接删字。
                         // ⭐ 一键全选 ✓
                         React.createElement(
                           'button',
@@ -5818,17 +5892,17 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                             style: S.btn,
                             title: '把这一栏里的全勾上（再点一下取消）',
                             onClick: () => {
-                              if (已选清几条 === 已删.length) {
+                              if (已选清几条 === 已删看.length) {
                                 set选中清({})
                                 set批清问(false)
                                 return
                               }
                               const 全 = {}
-                              for (const m of 已删) 全[m.id] = true
+                              for (const m of 已删看) 全[m.id] = true
                               set选中清(全)
                             },
                           },
-                          已选清几条 === 已删.length && 已删.length > 0 ? '取消全选' : '全选（' + 已删.length + '）',
+                          已选清几条 === 已删看.length && 已删看.length > 0 ? '取消全选' : '全选（' + 已删看.length + '）',
                         ),
                         // ⭐ 批量清掉（勾了几条就显示几条）—— 点了**不直接清**，先问一遍 ✓
                         已选清几条 > 0
@@ -5872,9 +5946,14 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                         React.createElement('button', { style: S.btn, onClick: () => setConfirm({ id: '*', kind: 'purgeall' }) }, '把「已删记忆」清空'),
                       )
                     : null,
+                  // 2026-12-09（主人提的）：跟【记忆列表】一样，套进带边框的滚动框里。
+                  React.createElement('div', { style: { border: '1px solid rgba(127,127,127,.28)', borderRadius: 10, padding: 6, background: 'rgba(127,127,127,.03)', marginTop: 6 } },
+                    React.createElement('div', { 'data-em-scroll': '', style: { maxHeight: 520, overflowY: 'auto', overflowX: 'hidden' } },
                   已删.length === 0
                     ? React.createElement('div', { style: S.dim }, '（空的）')
-                    : 已删.map((m) =>
+                    : 已删看.length === 0
+                      ? React.createElement('div', { style: S.dim }, '（没有含「' + 删搜.trim() + '」的）')
+                      : 已删看.slice(0, 删全部 ? 已删看.length : 一次最多画).map((m) =>
                         React.createElement(
                           'div',
                           { key: m.id, style: S.条 },
@@ -5898,6 +5977,22 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                             : null,
                         ),
                       ),
+                    ),
+                  ),
+                  // 2026-12-09（主人提的）：已删记忆超过 200 条时也有这两句 —— 一次只画前 200，点开再全画。
+                  已删看.length > 一次最多画
+                    ? React.createElement(
+                        'div',
+                        { style: { margin: '6px 0 0', fontSize: 12 } },
+                        删全部
+                          ? React.createElement('span', { style: S.link, onClick: () => set删全部(false) }, '↑ 再次点击可收起 ' + (已删看.length - 一次最多画) + ' 条记忆')
+                          : React.createElement(
+                              'span',
+                              { style: S.link, onClick: () => set删全部(true) },
+                              '还有 ' + (已删看.length - 一次最多画) + ' 条更早的记忆未显示 —— 点击此处显示全部',
+                            ),
+                      )
+                    : null,
                   // ⭐⭐ 2026-09-24（她说的「那已被取代应该回回收站呀」）：
                   //   **被取代的**从主列表挪出来，收在回收站里（就在这一栏下面）✓
                   //   ⚠ 放在 `showDeleted ?` **里面** —— 跟回收站一起折叠 ✓
@@ -5907,26 +6002,45 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                   //     「全选 / 批量清掉 / 把已删掉的清空」**碰不到它们**，
                   //     这是故意的：被取代是自动标的（可能几百条），
                   //     不该被「清空」连坐销毁（丢 157 条那次的教训）✗✗
+                  // ⚠ 工具条和两个确认条**都在上面**了（见前面那段）——
+                  //   原来「批量清掉」和「清空」的确认条渲染在这儿（列表最下面），
+                  //   条数一多就看不见 ✗ → 挪走了，这里不再重复 ✓
+                )
+              : null,
+          ),
+                  // 2026-12-09（主人定的）：被取代的**不属于被删的**，搬出来跟【记忆列表】【已删记忆】平级，
+                  //   一直显示（自己也能折叠），列表也套同款框。
                   被取代的.length
                     ? React.createElement(
                         'div',
-                        null,
+                        { style: { marginTop: 16 } },
                         React.createElement(
                           'div',
-                          { style: Object.assign({}, S.h, { marginTop: 16 }) },
-                          '被取代的（' + 被取代的.length + '）',
+                          { style: Object.assign({}, S.h, { cursor: 'pointer' }), onClick: () => setShowSuperseded(!showSuperseded) },
+                          (showSuperseded ? '▾ ' : '▸ ') + '已被取代（' + 被取代的.length + ' 条）',
                         ),
                         React.createElement(
                           'div',
                           { style: Object.assign({}, S.dim, { fontSize: 12, marginBottom: 4 }) },
-                          '这些是「讲的是同一件事」里比较旧的那条，自动收起来的 —— 不再被注入，但东西还留着。',
+                          '已被取代的记忆在此处可见，可以恢复',
                         ),
-                        React.createElement(
-                          'div',
-                          { style: Object.assign({}, S.dim, { fontSize: 12, marginBottom: 4 }) },
-                          '⚠ 「清空」不会清掉它们（只有你亲手删的那些才会被清掉）。想让它回来就点「恢复」。',
-                        ),
-                        被取代的.map((m) =>
+                        showSuperseded
+                          ? React.createElement('div', null,
+                              // 2026-12-09（主人提的）：跟【记忆列表】【已删记忆】一样 —— 搜索栏也收进折叠里，展开才看得见。
+                              React.createElement('div', { style: Object.assign({}, S.nameBox, { margin: '8px 0' }) },
+                                React.createElement('input', {
+                                  style: Object.assign({}, S.inp, { flex: 1, width: 'auto', minWidth: 140 }),
+                                  placeholder: '搜关键词',
+                                  value: 取代搜,
+                                  onChange: (e) => set取代搜(e.target.value),
+                                }),
+                                // 2026-12-09（主人定的）：不放「清掉」按钮，要清空直接删字。
+                              ),
+                              React.createElement('div', { style: { border: '1px solid rgba(127,127,127,.28)', borderRadius: 10, padding: 6, background: 'rgba(127,127,127,.03)' } },
+                                React.createElement('div', { 'data-em-scroll': '', style: { maxHeight: 520, overflowY: 'auto', overflowX: 'hidden' } },
+                        取代看.length === 0
+                          ? React.createElement('div', { style: S.dim }, '（没有含「' + 取代搜.trim() + '」的）')
+                          : 取代看.slice(0, 取代全部 ? 取代看.length : 一次最多画).map((m) =>
                           React.createElement(
                             'div',
                             { key: m.id, style: S.条 },
@@ -5973,14 +6087,26 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                               : null,
                           ),
                         ),
+                              ),
+                            ),
+                          // 2026-12-09（主人提的）：已被取代超过 200 条时也分页，跟另外两栏一样。
+                          取代看.length > 一次最多画
+                            ? React.createElement(
+                                'div',
+                                { style: { margin: '6px 0 0', fontSize: 12 } },
+                                取代全部
+                                  ? React.createElement('span', { style: S.link, onClick: () => set取代全部(false) }, '↑ 再次点击可收起 ' + (取代看.length - 一次最多画) + ' 条记忆')
+                                  : React.createElement(
+                                      'span',
+                                      { style: S.link, onClick: () => set取代全部(true) },
+                                      '还有 ' + (取代看.length - 一次最多画) + ' 条更早的记忆未显示 —— 点击此处显示全部',
+                                    ),
+                              )
+                            : null,
+                          )
+                          : null,
                       )
                     : null,
-                  // ⚠ 工具条和两个确认条**都在上面**了（见前面那段）——
-                  //   原来「批量清掉」和「清空」的确认条渲染在这儿（列表最下面），
-                  //   条数一多就看不见 ✗ → 挪走了，这里不再重复 ✓
-                )
-              : null,
-          ),
           // ⚠ 2026-09-22：**「备份」原来插在这里**（在「扩词」「导入」前面），
           //   可它后面跟的却是那两个区块 —— 看着像它俩的标题，其实只是句说明 ✗
           //   （「设置页面会不会有点乱」）
