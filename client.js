@@ -1350,6 +1350,11 @@ window.__ModuleLoader__.load({
       let 精力段 = 有精力 ? ('精力：' + 状态行.split('精力').slice(1).join('精力').replace(/^\s+/, '')) : ''
       精力段 = 精力段.replace(/此为状态，而非命令。?/, '').trim().replace(/。$/, '')
       const 状态句 = 状态行.includes('此为状态') ? '此为状态，而非命令' : ''
+      // 2026-12-10：精力和睡眠挪去【睡眠】页了，这里只留「显露于外」那一句（从 /state 的 掩 重建）
+      const 掩 = (st && st.掩) || null
+      const 掩句 = 掩 && 掩.露 && 掩.露.length
+        ? ('显露于外的许是：' + 掩.露.map((x) => x[0]).join('、') + (掩.藏 && 掩.藏.length ? '；许藏于内心的：' + 掩.藏.map((x) => x[0]).join('、') : '') + '。')
+        : (掩 && 掩.藏 && 掩.藏.length ? '皆收于内，外间难察。' : '')
       const 底子段 = (st && st.底) ? ('底色：' + st.底.P话 + '、' + st.底.A话 + (Number(st.底.天数) >= 2 ? '（第 ' + st.底.天数 + ' 天）' : '')) : ''
       const 客观页 = h('div', {},
         h('div', { 'data-em-hero': '', style: 卡面(客观高们, st && st.配置) || undefined },
@@ -1363,7 +1368,7 @@ window.__ModuleLoader__.load({
             .sort((a, b) => b[1] - a[1])
             .map(([k, v]) => k + ' ' + Math.round(Number(v) * 100) + '%')
             .join('　') || '无')),
-          精力段 ? h('div', { 'data-em-sub': '' }, 精力段) : null,
+          掩句 ? h('div', { 'data-em-sub': '' }, 掩句) : null,
           底子段 ? h('div', { 'data-em-sub': '' }, 底子段) : null,
           状态句 ? h('div', { 'data-em-sub': '' }, 状态句) : null),
 
@@ -1380,6 +1385,203 @@ window.__ModuleLoader__.load({
           h('button', { 'data-on': 面 === '客观' ? '' : undefined, onClick: () => set面('客观') }, '客观')),
         ...(不记本会话心情(st) ? [h('div', { key: 'nomood', 'data-em-note': '' }, '这个会话关掉了心情（设置 →「会话绑定」里那个「心情」勾）：它不更新、也不注入，下面看到的是最后一次更新时的值。')] : []),
         ...(面 === '主观' ? [主观页] : [客观页]))
+    }
+
+    // 【睡眠】页（2026-12-10，主人提的）：精力和睡眠从【心情】里分出来，各站一页
+    function 睡眠页(props) {
+      const st = props.st || {}
+      const 睡 = st.睡意 || {}
+      const 料 = st.睡眠 || {}
+      const 昨 = 料.昨睡 || null
+      const 劲 = Math.round(Number(st.energy) || 0)
+      const 百 = (x) => Math.round((Number(x) || 0) * 100) + '%'
+      const 钟 = (h) => {
+        const n = ((Number(h) || 0) + 24) % 24
+        const m = Math.round((n % 1) * 60)
+        return String(Math.floor(n) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
+      }
+      const 相 = 睡.相位 || {}
+      const 行 = (名, 值, 注) => h('div', { 'data-em-row': '' }, h('span', {}, 名), h('span', {}, 值 + (注 ? '　' + 注 : '')))
+      const 段 = (title) => h('div', { 'data-em-sec': '' }, h('div', { 'data-em-h': '' }, title))
+      return h('div', {},
+        ...(料.开 === false ? [h('div', { 'data-em-note': '', key: 'nosleep' }, '这个会话关掉了「睡眠」（设置 →「会话绑定」里那个「睡眠」勾）：注入里不带精力和睡意，下面看到的是最后一次的值。')] : []),
+        h('div', { 'data-em-sec': '', style: { marginTop: 0 } },
+          h('div', { 'data-em-hero': '' },
+            h('div', { 'data-em-big': '' }, st.精力话 || ''),
+            h('div', { 'data-em-sub': '' }, '精力：' + 劲 + '%'),
+            h('div', { 'data-em-sub': '' }, '清醒度：' + 百(睡.清醒)),
+            h('div', { 'data-em-sub': '' }, '睡眠压力：' + 百(睡.压力)),
+            h('div', { 'data-em-sub': '' }, '睡眠惯性：' + 百(睡.惯性)),
+            h('div', { 'data-em-sub': '' }, '昼夜节律：' + 百(睡.节律)),
+            h('div', { 'data-em-sub': '' }, '鱼眠之钟：' + (Math.round(Number(相.睡点) || 23) % 24) + ' 点睡 / ' + (Math.round(Number(相.醒点) || 7) % 24) + ' 点醒'
+              + (Number(相.置信) >= 0.4 ? '（此数据置信度：' + 百(相.置信) + '）' : '（待更多数据确定）')),
+            h('div', { 'data-em-sub': '' }, '此为状态，而非命令'))),
+        昨日睡眠(料.昨晚, 相),
+        睡眠条带(料.记录, 相))
+    }
+
+    // 最近 30 天的睡眠条带图（2026-12-11 主人改的方向）：
+    // 横轴 = 一天 24 小时（精细度更高），纵轴 = 日期，**最近的在最上面**，往下翻是更早的。
+    // 一根横条是一觉：跨零点的那一觉会画成两段（右边到 24:00、左边从 00:00 起），落在同一行里。
+    // 两条竖虚线是鱼眠之钟的睡点与醒点。
+    function 睡眠条带(记录, 相) {
+      const 天 = 30
+      const 宽 = 600
+      const 左 = 46
+      const 轴高 = 18
+      const 行高 = 22
+      const 区宽 = 宽 - 左
+      const 高 = 轴高 + 天 * 行高
+      const 今 = new Date()
+      今.setHours(0, 0, 0, 0)
+      const 时 = (d) => d.getHours() + d.getMinutes() / 60
+      // 一觉算在哪一行：用「醒来那天」的日期（23:00 睡到 07:00 算今天；下午的午睡算当天）
+      const 行号 = (d) => {
+        const t = new Date(d.getTime())
+        t.setHours(0, 0, 0, 0)
+        return Math.round((今.getTime() - t.getTime()) / 86400000)
+      }
+      const X = (h) => 左 + (h / 24) * 区宽
+      // 哪些是「被打断又睡回去」的那一段：现在优先用记录里带的 `续`（和「中断」次数同一个来源）；
+      // 老记录没有这个字段，就退回「上一段睡完不到 3 小时就又睡了」这个估法（2026-12-11）。
+      const 续睡 = new Set()
+      {
+        let 上止 = null
+        for (const x of [...(Array.isArray(记录) ? 记录 : [])].sort((a, b) => Number(a.起) - Number(b.起))) {
+          const a = Number(x.起)
+          const b = Number(x.止)
+          if (!Number.isFinite(a) || !Number.isFinite(b)) continue
+          if (x.续 === true) 续睡.add(a)
+          else if (x.续 === undefined && 上止 !== null && a - 上止 >= 0 && a - 上止 <= 3 * 3600000) 续睡.add(a)
+          上止 = b
+        }
+      }
+      const 条子 = []
+      for (const x of (Array.isArray(记录) ? 记录 : [])) {
+        const a = new Date(Number(x.起))
+        const b = new Date(Number(x.止))
+        if (!Number.isFinite(a.getTime()) || !Number.isFinite(b.getTime()) || b.getTime() <= a.getTime()) continue
+        const i = 行号(b)
+        if (i < 0 || i >= 天) continue
+        const y = 轴高 + i * 行高 + 3
+        let t = a.getTime()
+        let 护 = 0
+        while (t < b.getTime() && 护 < 4) {
+          护 += 1
+          const d = new Date(t)
+          const 零点 = new Date(d)
+          零点.setHours(24, 0, 0, 0)
+          const 段止 = Math.min(b.getTime(), 零点.getTime())
+          const x1 = X(时(new Date(t)))
+          const x2 = 段止 >= 零点.getTime() ? X(24) : X(时(new Date(段止)))
+          条子.push(h('rect', {
+            key: 'b' + i + '-' + t,
+            x: x1,
+            y,
+            width: Math.max(2, x2 - x1),
+            height: 行高 - 6,
+            rx: 2,
+            fill: 续睡.has(Number(x.起)) ? 眠橙 : 眠蓝,
+            opacity: 0.9,
+          }))
+          t = 段止
+        }
+      }
+      // 竖网格：0 / 6 / 12 / 18 / 24 点
+      const 网格 = [0, 6, 12, 18, 24].map((v) => {
+        const x = X(v)
+        return h('g', { key: 'g' + v },
+          h('line', { x1: x, x2: x, y1: 轴高 - 4, y2: 高, stroke: 'currentColor', strokeOpacity: 0.1, strokeWidth: 1 }),
+          h('text', { x: x + 3, y: 12, fontSize: 11, fill: 'currentColor', opacity: 0.5 }, String(v % 24).padStart(2, '0') + ':00'))
+      })
+      // 横线 + 每行的日期（今天在最上面）
+      const 行们 = []
+      for (let i = 0; i < 天; i += 1) {
+        const y = 轴高 + i * 行高
+        const d = new Date(今.getTime() - i * 86400000)
+        const 牌 = String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')
+        行们.push(h('line', { key: 'r' + i, x1: 左, x2: 宽, y1: y, y2: y, stroke: 'currentColor', strokeOpacity: 0.06, strokeWidth: 1 }))
+        行们.push(h('text', { key: 't' + i, x: 2, y: y + 15, fontSize: 11, fill: 'currentColor', opacity: i === 0 ? 0.85 : 0.45 }, i === 0 ? '今天' : 牌))
+      }
+      const 相位线 = []
+      const 竖线 = (h值, 键) => {
+        const v = Number(h值)
+        if (!Number.isFinite(v)) return
+        const x = X(((v % 24) + 24) % 24)
+        相位线.push(h('line', { key: 键, x1: x, x2: x, y1: 轴高 - 4, y2: 高, stroke: 'currentColor', strokeOpacity: 0.35, strokeWidth: 1, strokeDasharray: '4 4' }))
+      }
+      try { 竖线(相 && 相.睡点, 'ps'); 竖线(相 && 相.醒点, 'pw') } catch { /* 画不出来就不画 */ }
+      return h('div', { 'data-em-sec': '' },
+        h('div', { 'data-em-h': '' }, '最近 30 天的睡眠数据'),
+        (条子.length ? null : h('div', { 'data-em-note': '' }, '待注入数据')),
+        h('div', { style: { width: '100%', maxHeight: 430, overflowY: 'auto', overflowX: 'hidden', color: 'inherit' } },
+          h('svg', { viewBox: '0 0 ' + 宽 + ' ' + 高, width: '100%', height: 'auto', role: 'img', 'aria-label': '最近 30 天的睡眠条带图' },
+            ...网格, ...行们, ...相位线, ...条子)),
+        h('div', { 'data-em-note': '' }, '横轴代表 24 小时，纵轴代表日期（从上到下，从新至旧排列），图表中的虚线代表大肥鱼的常规睡眠时间与苏醒时间，即「鱼眠之钟」'))
+    }
+
+    // 睡眠条带的两个颜色（2026-12-11 主人定的）：一觉的**第一段**是午夜蓝，
+    // 被打断又睡回去的那几段是柑橘橙——一眼就能看出「这一夜断过」。
+    const 眠蓝 = '#0F3460'
+    const 眠橙 = '#FF6B35'
+
+    // 「昨日睡眠」卡（2026-12-11，主人要的）：照苹果手表那张单夜详情的意思，
+    // 但我们没有睡眠分期（体动 / 心率才分得出来），所以只画「这一夜的时间轴」——
+    // 几点睡、几点醒、中间断在哪里、断多久，再跟鱼眠之钟比一比早了还是晚了。
+    function 昨日睡眠(昨晚, 相) {
+      if (!昨晚 || !Array.isArray(昨晚.段们) || !昨晚.段们.length) return null
+      const 起 = Number(昨晚.起)
+      const 止 = Number(昨晚.止)
+      if (!Number.isFinite(起) || !Number.isFinite(止) || 止 <= 起) return null
+      const 跨度 = 止 - 起
+      const 钟 = (ms) => {
+        const d = new Date(Number(ms))
+        return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
+      }
+      const 小时 = Number(昨晚.小时) || 0
+      const 时数 = Math.floor(小时)
+      const 分数 = Math.round((小时 - 时数) * 60)
+      const 差值 = (实际, 基准) => {
+        const a = ((实际 % 24) + 24) % 24
+        const b = ((Number(基准) || 0) % 24 + 24) % 24
+        let d = a - b
+        if (d > 12) d -= 24
+        if (d < -12) d += 24
+        return Math.round(d * 60)
+      }
+      const 说差 = (分, 什么) => {
+        if (!Number.isFinite(分) || Math.abs(分) < 5) return '跟鱼眠之钟差不多' + 什么
+        return (分 > 0 ? '比鱼眠之钟晚 ' : '比鱼眠之钟早 ') + Math.abs(分) + ' 分钟' + 什么
+      }
+      const 起钟 = new Date(起)
+      const 止钟 = new Date(止)
+      const 睡差 = 差值(起钟.getHours() + 起钟.getMinutes() / 60, 相 && 相.睡点)
+      const 醒差 = 差值(止钟.getHours() + 止钟.getMinutes() / 60, 相 && 相.醒点)
+      const 醒着 = Number(昨晚.醒着) || 0
+      return h('div', { 'data-em-sec': '' },
+        h('div', { 'data-em-h': '' }, '昨日睡眠'),
+        h('div', { style: { fontSize: 22, fontWeight: 700, lineHeight: 1.25 } },
+          '睡了 ' + 时数 + ' 小时' + (分数 ? ' ' + 分数 + ' 分' : '')),
+        h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, opacity: 0.55, marginTop: 6 } },
+          h('span', {}, 钟(起)), h('span', {}, 钟(止))),
+        h('div', { style: { position: 'relative', height: 12, borderRadius: 6, background: 'rgba(127,127,127,.14)', overflow: 'hidden', marginTop: 3 } },
+          ...(昨晚.段们.map((x, i) => {
+            const a = Math.max(0, Math.min(1, (Number(x.起) - 起) / 跨度))
+            const b = Math.max(0, Math.min(1, (Number(x.止) - 起) / 跨度))
+            return h('div', {
+              key: 'seg' + i,
+              style: {
+                position: 'absolute', top: 0, bottom: 0,
+                left: (a * 100).toFixed(2) + '%', width: Math.max(0.5, (b - a) * 100).toFixed(2) + '%',
+                background: i === 0 ? 眠蓝 : 眠橙, borderRadius: 4,
+              },
+            })
+          }))),
+        h('div', { 'data-em-sub': '', style: { marginTop: 8 } },
+          '质量 ' + (Math.round((Number(昨晚.质量) || 0) * 100) / 100).toFixed(2)
+          + '　中断 ' + (Number(昨晚.中断) || 0) + ' 次'
+          + (醒着 > 0.05 ? '（醒着 ' + Math.round(醒着 * 60) + ' 分钟）' : '')),
+        h('div', { 'data-em-sub': '' }, 说差(睡差, '睡') + '　' + 说差(醒差, '醒')))
     }
 
     function 记忆页(props) {
@@ -1450,6 +1652,29 @@ window.__ModuleLoader__.load({
             h('button', { 'data-em-btn': '', disabled: 忙, onClick: () => 拉(偏 + 20, q, false) }, 忙 ? '读着…' : '再往前看 20 条'))))
     }
 
+    // 有新版时才出现的「更新」键（2026-12-10 从会话选择栏挪到【设置】页「会话绑定」那一行）
+    const 更新键 = (版本, 提示) => h('button', {
+      'data-em-update': '',
+      title: '有新版 ' + 版本.外 + '（当前 ' + 版本.本 + '）—— 点一下复制升级命令',
+      onClick: () => {
+        // 本机是 file: 依赖（开发版）：别给 → 装，那会把本机换成 npm 上的版本
+        if (版本.装法 === 'file') {
+          提示('本机是开发版（file: 依赖），别用 npm 装：改代码 → 构建 → 同步到 profile → 重启 DSH')
+          setTimeout(() => 提示(''), 8000)
+          return
+        }
+        const 用 = 版本.包管理 === 'pnpm' ? 'pnpm add ' : 'npm i '
+        const 命令 = (版本.目录 ? 'cd "' + 版本.目录 + '" && ' : '') + 用 + 'dsh-whale-heart@' + 版本.外
+        const 说 = (文) => { 提示(文); setTimeout(() => 提示(''), 8000) }
+        try {
+          const p = navigator.clipboard && navigator.clipboard.writeText(命令)
+          if (p && typeof p.then === 'function') {
+            p.then(() => 说('已复制：' + 命令 + '（跑完重启 DSH）')).catch(() => 说('复制不了，手动跑：' + 命令))
+          } else 说('复制不了，手动跑：' + 命令)
+        } catch { 说('复制不了，手动跑：' + 命令) }
+      },
+    }, h('span', {}, '更新'))
+
     function 设置页(props) {
       const st = props.st
       const 刷新 = props.刷新
@@ -1495,10 +1720,18 @@ window.__ModuleLoader__.load({
 
       return h('div', {},
         h('div', { 'data-em-sec': '', style: { marginTop: 0 } },
-          h('div', { 'data-em-h': '' }, '会话绑定'),
+          h('div', { 'data-em-h': '', style: { display: 'flex', alignItems: 'center', gap: 8 } },
+            h('span', {}, '会话绑定'),
+            (props.版本 && props.版本.有新版) ? h('span', { style: { marginLeft: 'auto' } }, 更新键(props.版本, props.提示 || (() => {}))) : null),
           h('div', { 'data-em-note': '' }, '绑定所有会话，或只绑指定的会话。只有绑定的会话会注入、判定与记录记忆；每张卡片右边的导出可各自生成一份文件',
           h('div', { 'data-em-note': '' }, '当前状态：模式 ' + (配.绑定模式 || '全部') + '　会话 ' + 会话.length + ' 个　已勾选 ' + 绑.length + ' 个')),
-          h('div', { 'data-em-note': '' }, '绑定的会话会出现四个可勾选项：心情 / 关系 / 日记 / 记忆。勾选「心情」，会话就会有可视与可分析的情绪；勾选「关系」，会话就会有精准识别交谈时提及的人与物的能力；勾选「日记」，会话就会记录自己的日常；勾选「记忆」，会话就会有连贯的历史，这一选项也是其上三种功能实现的基础'),
+          h('div', { 'data-em-note': '', style: { whiteSpace: 'pre-line' } },
+            '绑定的会话会出现五个可勾选项：心情 / 睡眠 / 关系 / 日记 / 记忆：\n'
+            + '勾选「心情」，会话就会有可视与可分析的情绪；\n'
+            + '勾选「睡眠」，会话就会有精力变化与作息节律；\n'
+            + '勾选「关系」，会话就会有精准识别交谈时提及的人与物的能力；\n'
+            + '勾选「日记」，会话就会记录自己的日常；\n'
+            + '勾选「记忆」，会话就会有连贯的历史，这一选项也是其上三种功能实现的基础'),
           h('div', { 'data-em-note': '', style: { marginTop: -3 } }, '工作专用会话建议只勾选「记忆」'),
           h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
             h('span', {}, '绑定所有会话'),
@@ -1547,12 +1780,12 @@ window.__ModuleLoader__.load({
                         if (e.target.checked) { 存({ 绑定会话: 新列 }); return }
                         const 去 = (v) => String(v || '').trim().replace(/^session-/, '')
                         const 清 = (k) => (Array.isArray(配[k]) ? 配[k] : []).filter((y) => 去(y) !== 去(x.id))
-                        存({ 绑定会话: 新列, 不记心情会话: 清('不记心情会话'), 不记关系会话: 清('不记关系会话'), 不记日记会话: 清('不记日记会话'), 不记记忆会话: 清('不记记忆会话') })
+                        存({ 绑定会话: 新列, 不记心情会话: 清('不记心情会话'), 不记睡眠会话: 清('不记睡眠会话'), 不记关系会话: 清('不记关系会话'), 不记日记会话: 清('不记日记会话'), 不记记忆会话: 清('不记记忆会话') })
                       },
                     }),
                     h('span', {}, ((/^你现在替使用者/.test(String(x.title || '')) ? '（后台任务）' : (x.title || x.id.slice(0, 8)))) + (x.id === (st && st.key) ? '（当前）' : ''))),
                   ...(勾了 ? [h('div', { key: 'sw', style: { display: 'flex', gap: 12, marginLeft: 26, paddingBottom: 6, fontSize: 11, opacity: 0.85 } },
-                    ...[['不记心情会话', '心情'], ['不记关系会话', '关系'], ['不记日记会话', '日记'], ['不记记忆会话', '记忆']].map(([k, 名]) => {
+                    ...[['不记心情会话', '心情'], ['不记睡眠会话', '睡眠'], ['不记关系会话', '关系'], ['不记日记会话', '日记'], ['不记记忆会话', '记忆']].map(([k, 名]) => {
                       const 名单 = Array.isArray(配[k]) ? 配[k] : (配[k] ? [配[k]] : [])
                       const 去 = (v) => String(v || '').trim().replace(/^session-/, '')
                       const 关了 = 名单.some((y) => 去(y) === 去(x.id))
@@ -1662,21 +1895,6 @@ window.__ModuleLoader__.load({
           h(数字, { 键: '伤口最多加重', 名: '最多重多少（0~0.5）', 值: 配.伤口最多加重, 步: 0.05, 存: 改, 说明: '默认 0.5 = 最多 +50%（「最多重一半」）' }),
           h(数字, { 键: '伤口半衰小时', 名: '伤口多久淡一半（小时）', 值: 配.伤口半衰小时, 步: 1, 存: 改, 说明: '默认 24 小时；两三天不碰就基本淡掉了' }),
           h(数字, { 键: '伤口哄好减轻', 名: '被哄好一次减多少（0~1）', 值: 配.伤口哄好减轻, 步: 0.1, 存: 改, 说明: '同一个人把这事哄好了，最近那处伤口就减这么多；默认 0.5（哄两三次才真消）。调成 1 = 一句哄好直接抹掉。不卡时间窗' }),
-          h('div', { 'data-em-h2': '' }, '睡眠对心情'),
-          h('div', { 'data-em-note': '' }, '按证据做三件小事：睡好给一点点正向恢复（默认上限 0.06，主要作用是止损）；夜里情绪脱钩更干净；连续没睡够长一点「睡眠债」，负性情绪散得慢一些。不搞「睡够就开心」。'),
-          h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
-            h('span', {}, '睡眠影响心情'),
-            h('input', { type: 'checkbox', checked: 配.睡眠影响心情 !== false, onChange: (e) => 存({ 睡眠影响心情: e.target.checked }) })),
-          h(数字, { 键: '睡眠恢复上限', 名: '睡好最多恢复多少（0~0.2）', 值: 配.睡眠恢复上限, 步: 0.01, 存: 改, 说明: '默认 0.06；只在质量分超过 0.45 时按比例给' }),
-          h(数字, { 键: '睡债加重', 名: '睡得差时债务长多快', 值: 配.睡债加重, 步: 0.1, 存: 改, 说明: '默认 1.2；债最高 3' }),
-          h(数字, { 键: '睡债消退', 名: '睡得好时债务还多快', 值: 配.睡债消退, 步: 0.1, 存: 改, 说明: '默认 0.5' }),
-          h('div', { 'data-em-h2': '' }, '精力'),
-          h(数字, { 键: '精力初值', 名: '新会话起始精力', 值: 配.精力初值, 步: 1, 存: 改, 说明: '新会话第一次出现时有多少精力' }),
-          h(数字, { 键: '精力每小时掉', 名: '醒着每小时 −', 值: 配.精力每小时掉, 步: 1, 存: 改, 说明: '醒着时每小时扣多少；越大越容易累' }),
-          h(数字, { 键: '睡眠回复', 名: '跨夜睡一觉 +', 值: 配.睡眠回复, 步: 1, 存: 改, 说明: '跨过凌晨且间隔够久，算睡一觉，回多少' }),
-          h(数字, { 键: '闲置回复', 名: '闲着每小时 +', 值: 配.闲置回复, 步: 1, 存: 改, 说明: '一小时以上没动静，按歇着算，每小时回多少' }),
-          h(数字, { 键: '小憩回复', 名: '小憩每小时 +', 值: 配.小憩回复, 步: 1, 存: 改, 说明: '半小时到一小时没动静的回复速度' }),
-          h(数字, { 键: '每轮扣', 名: '每聊一轮 −', 值: 配.每轮扣, 步: 1, 存: 改, 说明: '每聊一轮额外扣多少；和"每小时掉"叠加' }),
           h('div', { 'data-em-h2': '' }, '判定（省调用）'),
           h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
             h('span', {}, '事务性轮次不调判定模型'),
@@ -1698,7 +1916,31 @@ window.__ModuleLoader__.load({
           h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
             h('span', {}, '首次引导（第一次注入时介绍用法）'),
             h('input', { type: 'checkbox', checked: 配.首次引导 !== false, onChange: (e) => 存({ 首次引导: e.target.checked }) })),
-          h('div', { 'data-em-note': '' }, '每个会话只在第一轮注入一次：说明上面那行是插件判的、六个工具各管什么，并建议先问用户「你希望我怎么称呼你」。查过全名/叫法之后就不再提这一句。')),
+          h('div', { 'data-em-note': '' }, '每个会话只在第一轮注入一次：说明上面那行是插件判的、各个 emo_* 工具各管什么，并建议先问用户「你希望我怎么称呼你」。查过全名/叫法之后就不再提这一句。')),
+        // 睡眠设置（2026-12-11，主人要的）：精力和睡眠的设置从「心情设置」里挪出来，单独一节，
+        // 排在「心情设置」下面、「关系设置」上面
+        h('div', { 'data-em-sec': '' },
+          h('div', { 'data-em-h': '' }, '睡眠设置'),
+          h('div', { 'data-em-h2': '' }, '睡眠对心情'),
+          h('div', { 'data-em-note': '' }, '按证据做三件小事：连续没睡够会长「睡眠债」，把情绪基线压下去（默认最多压 0.06）、负性情绪也散得更慢；睡一觉债还掉，基线自己回来。不搞「睡够就开心」——没有欠账时，多睡不加分。'),
+          h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
+            h('span', {}, '睡眠影响心情'),
+            h('input', { type: 'checkbox', checked: 配.睡眠影响心情 !== false, onChange: (e) => 存({ 睡眠影响心情: e.target.checked }) })),
+          h(数字, { 键: '睡眠债压低', 名: '欠觉把基线压低多少（0~0.2）', 值: 配.睡眠债压低, 步: 0.01, 存: 改, 说明: '默认 0.06：债越多压得越多，睡一觉债还掉就自己回来。这是「还账」，不是奖励' }),
+          h(数字, { 键: '睡债加重', 名: '睡得差时债务长多快', 值: 配.睡债加重, 步: 0.1, 存: 改, 说明: '默认 1.2；债最高 3' }),
+          h(数字, { 键: '睡债消退', 名: '睡得好时一晚还几成', 值: 配.睡债消退, 步: 0.1, 存: 改, 说明: '默认 0.8 = 好觉一晚还八成；按比例还，债越重还得越多' }),
+          h('div', { 'data-em-h2': '' }, '精力'),
+          h(数字, { 键: '精力初值', 名: '新会话起始精力', 值: 配.精力初值, 步: 1, 存: 改, 说明: '新会话第一次出现时有多少精力' }),
+          h(数字, { 键: '精力每小时掉', 名: '醒着每小时 −', 值: 配.精力每小时掉, 步: 1, 存: 改, 说明: '醒着时每小时扣多少；越大越容易累' }),
+          h(数字, { 键: '睡眠回复', 名: '跨夜睡一觉 +', 值: 配.睡眠回复, 步: 1, 存: 改, 说明: '跨过凌晨且间隔够久，算睡一觉，回多少' }),
+          h(数字, { 键: '闲置回复', 名: '闲着每小时 +', 值: 配.闲置回复, 步: 1, 存: 改, 说明: '一小时以上没动静，按歇着算，每小时回多少' }),
+          h(数字, { 键: '小憩回复', 名: '小憩每小时 +', 值: 配.小憩回复, 步: 1, 存: 改, 说明: '半小时到一小时没动静的回复速度' }),
+          h(数字, { 键: '每轮扣', 名: '每聊一轮额外再扣', 值: 配.每轮扣, 步: 1, 存: 改, 说明: '默认 0。一轮的消耗现在按「这一轮怎么过的」算：被接住会回一点，被推着/吵起来掉得多（最多 +2 / −5）；这个只是额外固定扣除，一般都留 0' }),
+          h('div', { 'data-em-h2': '' }, '睡意与节律'),
+          h('div', { 'data-em-note': '' }, '精力之外还有两样：睡眠压力（醒着越久、欠觉越多越高，只靠睡觉降）和睡眠惯性（刚醒那口气，15~55 分钟退）。再乘上昼夜节律（警觉度跟着她自己的睡点 / 醒点走：醒后四小时最高、午后有个凹陷、睡前一小阵精神、睡窗里压到底），合成「清醒度」。压力高于 0.7 时，安静 25 分钟就算睡过去了。'),
+          h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
+            h('span', {}, '注入里补「刚醒 / 很困」那半句'),
+            h('input', { type: 'checkbox', checked: 配.睡意注入 !== false, onChange: (e) => 存({ 睡意注入: e.target.checked }) }))),
         // 关系设置（2026-12-02 小明要的）：单独一节，和「心情设置」「记忆设置」平级
         h('div', { 'data-em-sec': '' },
           h('div', { 'data-em-h': '' }, '关系设置'),
@@ -1912,7 +2154,7 @@ window.__ModuleLoader__.load({
       }, [会话])
 
       const 刷新 = () => { if (会话) 取('/state?session=' + encodeURIComponent(会话)).then(setSt).catch(() => {}) }
-      const 页签 = [['mood', '心情'], ['rel', '关系'], ['diary', '日记'], ['mem', '记忆'], ['log', '记录'], ['cfg', '设置']]
+      const 页签 = [['mood', '心情'], ['sleep', '睡眠'], ['rel', '关系'], ['diary', '日记'], ['mem', '记忆'], ['log', '记录'], ['cfg', '设置']]
       const 绑定模式 = st && st.配置 && st.配置.绑定模式
       const 绑定列表 = (st && st.绑定列表) || []
       // 绑定了但一个都没勾时，仍然列全部 —— 否则下拉空、三个页签全空白
@@ -1933,28 +2175,7 @@ window.__ModuleLoader__.load({
         return 可看.filter((x) => String(x.title || '').toLowerCase().includes(q) || String(x.id).toLowerCase().includes(q))
       })()
 
-      // 有新版时才出现的「更新」键：普通字 + 金瓜黄→覆盆子红渐变（字和边框同一条渐变）
-      const 更新键 = () => h('button', {
-        'data-em-update': '',
-        title: '有新版 ' + 版本.外 + '（当前 ' + 版本.本 + '）—— 点一下复制升级命令',
-        onClick: () => {
-          // 本机是 file: 依赖（开发版）：别给 → 装，那会把本机换成 npm 上的版本
-          if (版本.装法 === 'file') {
-            set提示('本机是开发版（file: 依赖），别用 npm 装：改代码 → 构建 → 同步到 profile → 重启 DSH')
-            setTimeout(() => set提示(''), 8000)
-            return
-          }
-          const 用 = 版本.包管理 === 'pnpm' ? 'pnpm add ' : 'npm i '
-          const 命令 = (版本.目录 ? 'cd "' + 版本.目录 + '" && ' : '') + 用 + 'dsh-whale-heart@' + 版本.外
-          const 说 = (文) => { set提示(文); setTimeout(() => set提示(''), 8000) }
-          try {
-            const p = navigator.clipboard && navigator.clipboard.writeText(命令)
-            if (p && typeof p.then === 'function') {
-              p.then(() => 说('已复制：' + 命令 + '（跑完重启 DSH）')).catch(() => 说('复制不了，手动跑：' + 命令))
-            } else 说('复制不了，手动跑：' + 命令)
-          } catch { 说('复制不了，手动跑：' + 命令) }
-        },
-      }, h('span', {}, '更新'))
+      // 有新版时的「更新」键已经挪到【设置】页「会话绑定」那一行（2026-12-10）
 
       return h('div', { 'data-em-wrap': '' },
         h('div', { 'data-em-topbar': '' },
@@ -1962,10 +2183,12 @@ window.__ModuleLoader__.load({
             h('button', { key: x[0], 'data-em-tab': '', 'data-on': 页 === x[0] ? '' : undefined, onClick: () => set页(x[0]) }, x[1]))),
           // 2026-12-04：会话选择栏 —— 左半边是**能直接打字搜**的输入框，右边那个小三角是**单独的按钮**，
           //   点它才展开全部会话（不搜的时候也能翻），两件事各管各的。
-          h('div', { style: { position: 'relative', zIndex: 挑开 ? 41 : 'auto' } },
+          // 2026-12-10：会话选择栏往右拉满 —— 原来【更新】键占着右边那一截，它挪走之后留了一段空白，
+          //   现在让选择框自己长到内容区右缘，跟下面那张灰框的右边对齐。
+          h('div', { style: { position: 'relative', flex: '1 1 150px', minWidth: 150, zIndex: 挑开 ? 41 : 'auto' } },
             h('div', {
               style: {
-                display: 'flex', alignItems: 'center', width: 150,
+                display: 'flex', alignItems: 'center', width: '100%',
                 border: '1px solid rgba(127,127,127,.28)', borderRadius: 8, overflow: 'hidden',
               },
             },
@@ -2020,15 +2243,15 @@ window.__ModuleLoader__.load({
                 ),
               ),
             ] : []),
-          ),
-          ...(版本 && 版本.有新版 ? [更新键()] : [])),
+          )),
         ...(提示 ? [h('div', { 'data-em-note': '', style: { margin: '6px 0 0' } }, 提示)] : []),
         页 === 'mood' ? h(兜底, { key: 'mood' }, h(心情页, { st: st, 会话: 会话, 刷新: 刷新 })) : null,
+        页 === 'sleep' ? h(兜底, { key: 'sleep' }, h(睡眠页, { st: st })) : null,
         页 === 'rel' ? h(兜底, { key: 'rel' }, h(关系页, { st: st })) : null,
         页 === 'diary' ? h(兜底, { key: 'diary' }, h(日记页, { 会话: 会话 })) : null,
         页 === 'mem' ? h(兜底, { key: 'mem' }, h(记忆页, { 会话: 会话 })) : null,
         页 === 'log' ? h(兜底, { key: 'log' }, h(记录页, { 会话: 会话 })) : null,
-        页 === 'cfg' ? h(兜底, { key: 'cfg' }, h(设置页, { st: st, 刷新: 刷新, 会话: 会话 })) : null)
+        页 === 'cfg' ? h(兜底, { key: 'cfg' }, h(设置页, { st: st, 刷新: 刷新, 会话: 会话, 版本: 版本, 提示: set提示 })) : null)
     }
 
     // 鱼的记忆：整份设置页并进来，挂成「记忆仓库」页签（2026-12-03）
