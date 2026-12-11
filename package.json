@@ -56,7 +56,7 @@
     "url": "https://github.com/endlessstary/dsh-whale-heart.git"
   },
   "homepage": "https://github.com/endlessstary/dsh-whale-heart#readme",
-  "author": "铸心的维护者（上游作者 xiaoshiyan）",
+  "author": "endlessstary（GitHub）／endlessstarry（npm）",
   "dependencies": {},
   "optionalDependencies": {
     "onnxruntime-node": "^1.31.1",
@@ -64,4 +64,3 @@
   },
   "peerDependenciesMeta": {}
 }
-

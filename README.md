@@ -453,6 +453,10 @@ node <插件目录>/检查安装.mjs
 
 ## License
 
-MIT，见 [LICENSE](./LICENSE)。上游版权归 xiaoshiyan；本 fork 的改动同样以 MIT 发布。
-记忆部分（`lib/记忆后端.js` 等）来自 Yuuyuko-uu/dsh-fish-memory 的 fork，按它的插件许可 1.2 保留署名，
-全文见 [LICENSE-鱼的记忆](./LICENSE-鱼的记忆)。
+本包**两部分、两套许可**，边界说清楚：
+
+- **本 fork 自己写的部分**：MIT，版权人 `endlessstary`（GitHub）／`endlessstarry`（npm），见 [LICENSE](./LICENSE)。
+  上游（xsy822/dsh-emotion-memory，作者 xiaoshiyan）同样是 MIT，它的版权声明一并保留在 LICENSE 里。
+- **记忆部分**（`lib/记忆后端.js` 等）：来自 Yuuyuko-uu/dsh-fish-memory 的 fork，适用它的**插件许可 1.2**——
+  安装、修改、商用都可以，但再分发时要保留这份许可全文、在第一屏写明派生自哪里和原作者、说明改了哪些部分，
+  而且衍生作品要继续用同许可（或更严格）。全文见 [LICENSE-鱼的记忆](./LICENSE-鱼的记忆)。
