@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-heart",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "铸心：PAD 情绪场 + 带情感指纹的记忆 + 她自己的主观评分（情绪部分派生自 xsy822/dsh-emotion-memory 0.1.4，记忆部分派生自 Yuuyuko-uu/dsh-fish-memory，原作者见 README 第一屏）",
   "type": "module",
   "main": "lib/index.js",

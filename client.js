@@ -681,7 +681,9 @@ window.__ModuleLoader__.load({
                     // 2026-12-07 晚（主人定的）：背面不写「类型」（页签已经写着场景 / 物品了，重复）；
                     //   「更新」改成跟【人际】一样的「记录时间」，而且写**相对时间**（9 天前），不写完整日期。
                     附注: [
-                      ['记录时间', x.更新 && Number.isFinite(Date.parse(x.更新)) ? 多久前(Date.parse(x.更新)) : '（时间没记下来）'],
+                      // 2026-12-15（主人定的）：跟【人际】一样，记的是最后一次写「认知与看法」（看法 / 总结）的时间
+                      //   （看法于），不是任何写入的时间；旧卡没有看法于的退回「更新」近似，免得全显示「没记下来」。
+                      ['记录时间', x.看法于 ? 多久前(x.看法于) : (x.更新 && Number.isFinite(Date.parse(x.更新)) ? 多久前(Date.parse(x.更新)) : '（时间没记下来）')],
                       ...(Array.isArray(x.别名) && x.别名.length ? [['别名', x.别名.join('、')]] : []),
                     ],
                     时间行: null,
@@ -2776,9 +2778,26 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                   onClick: () => {
                     setBusy(true)
                     post('/merge-workspace', { 试算: false })
-                      .then(() => post('/mode', { 模式: 'workspace' }))
-                      .then(() => { setBusy(false); set并入(null); load() })
-                      .catch(() => setBusy(false))
+                      .then((r) => {
+                        // 2026-12-15（GPT 复核 #03）：合并失败就别切模式 ——
+                        //   原来不管 ok 都直接 post('/mode')，失败时把会话列表切成空的（原会话文件还在）。
+                        if (!r || r.ok === false) {
+                          setBusy(false)
+                          setNotes([(r && (r.message || r.error)) || '合并失败'])
+                          return null
+                        }
+                        return post('/mode', { 模式: 'workspace' })
+                          .then((m) => {
+                            if (!m || m.ok === false) {
+                              setBusy(false)
+                              setNotes([(m && (m.message || m.error)) || '切模式失败'])
+                              return null
+                            }
+                            setBusy(false); set并入(null); load()
+                            return null
+                          })
+                      })
+                      .catch((e) => { setBusy(false); setNotes(['合并失败：' + ((e && e.message) || e)]) })
                   },
                 },
                 busy ? '并着呢…' : '并进来',
@@ -2806,15 +2825,17 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                 load()
                 return
               }
-              if (action === 'restore') {
+              if (action === 'restore' || action === 'purge') {
                 set选中清((旧) => {
                   if (!旧 || !旧[id]) return 旧
                   const 新 = Object.assign({}, 旧)
                   delete 新[id]
                   return 新
                 })
-              } else if (action === 'purge') {
-                set选中清((旧) => {
+              } else {
+                // 2026-12-15（GPT 复核 #03）：收起来成功就把这一条的勾去掉 ——
+                //   不然删完「批量删（N）」还在，N 是已经不在列表里的旧数。
+                set选中((旧) => {
                   if (!旧 || !旧[id]) return 旧
                   const 新 = Object.assign({}, 旧)
                   delete 新[id]
@@ -3074,7 +3095,7 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                         'span',
                         {
                           style: Object.assign({}, S.dim, { textDecoration: 'line-through', opacity: 0.62 }),
-                          title: '这条已经过期（' + (m.已被取代.为什么 || '') + '）—— 还留得住、还能被想起来，只是当作「以前是这样」提起',
+                          title: '这条已经过期（' + (m.已被取代.为什么 || '') + '；原因：' + (m.已被取代.原因 || '不详') + '）—— 还留得住、还能被想起来，只是当作「以前是这样」提起',
                         },
                         m.text,
                       ),
@@ -3352,11 +3373,15 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
         //     现在判**所有没判过的**（不只「会淡的」）—— 该升的升、**该降的降** ✓
         const 没判过的 = (s.memories || []).filter((m) => !m.stableChecked).length
         // ⭐ 2026-09-22（她要的批量删除）：勾了几条
-        const 已选几条 = Object.keys(选中).filter((k) => 选中[k]).length
+        // 2026-12-15（GPT 复核 #03）：只数屏幕上现在看得见的（过滤后）——
+        //   删掉 / 搜走的不算，批量删的 N 和提交的 ID 永远对得上。
+        const 已选几条 = 过滤后.filter((m) => m && m.id && 选中[m.id]).length
         // ⭐ 2026-09-22：判过几条（用来显示「重判一遍」）
         const 判过的 = (s.memories || []).filter((m) => m.stableChecked).length
         // ⭐ 2026-09-22（回收站的批量清掉）：勾了几条
-        const 已选清几条 = Object.keys(选中清).filter((k) => 选中清[k]).length
+        // 2026-12-15（GPT 复核 #03）：只数「屏幕上现在看得见的」那些（已删看）——
+        //   改搜索词后旧的勾选会被清掉，这里再兜一道，N 和提交的 ID 永远对得上。
+        const 已选清几条 = 已删看.filter((m) => m && m.id && 选中清[m.id]).length
         const 补不淡 = (重判) => {
           setConfirm(null)
           setBusy(true)
@@ -3605,7 +3630,8 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
         //   ⚠ `只合并` = 只捞「合并掉的」那批 —— 等于**一键撤销整次合并** ✓
         //   ⚠ 这个**不是销毁**，是往回捞，所以不用问两遍；但界面上还是先说一句捞几条
         const 批回 = (会话, 只合并) => {
-          const ids = 只合并 ? [] : Object.keys(选中清).filter((k) => 选中清[k])
+          // 2026-12-15（GPT 复核 #03）：只捞屏幕上看得见的勾选
+          const ids = 只合并 ? [] : 已删看.filter((m) => m && 选中清[m.id]).map((m) => m.id)
           if (!只合并 && !ids.length) {
             set批回问(false)
             return
@@ -3629,7 +3655,8 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
             })
         }
         const 批清 = (会话) => {
-          const ids = Object.keys(选中清).filter((k) => 选中清[k])
+          // 2026-12-15（GPT 复核 #03）：只清屏幕上看得见的勾选
+          const ids = 已删看.filter((m) => m && 选中清[m.id]).map((m) => m.id)
           if (!ids.length) {
             set批清问(false)
             return
@@ -3739,7 +3766,8 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
         // ⭐⭐ 2026-09-22（她要的）：**批量删** —— 收进「已删」，不是销毁 ✓
         //   「还是需要 2 次确认的」→ 点按钮只出确认条，确认条上再点才删 ✓
         const 批删 = (会话) => {
-          const ids = Object.keys(选中).filter((k) => 选中[k])
+          // 2026-12-15（GPT 复核 #03）：只删屏幕上看得见的勾选
+          const ids = 过滤后.filter((m) => m && 选中[m.id]).map((m) => m.id)
           if (!ids.length) {
             set批删问(false)
             return
@@ -5506,13 +5534,7 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                 //   而会话详情是 `if (open) return …` **提前返回**的，
                 //   所以在详情页里 setNotes 的东西**一个字都看不到** ✗
                 //   「补日期」「补标不淡」「查重」的结果提示全落在这儿 → 补一份 ✓
-                notes && notes.length
-                  ? React.createElement(
-                      'div',
-                      { style: Object.assign({}, S.warn, { margin: '8px 0', fontSize: 12, whiteSpace: 'pre-line' }) },
-                      '　· ' + notes.join('\n　· '),
-                    )
-                  : null,
+                // 2026-12-15（GPT 复核 #03）：notes 渲染挪到「已删记忆」那一栏前面（记忆列表折叠后照样看得见）。
                 // ⭐⭐ 2026-09-22（她的第十件）：**从会话生成档案** 的面板
                 //   四步分开 —— 因为第三步**调模型、花钱**，得让人看清再点 ✓
                 生成开
@@ -6104,6 +6126,13 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                   : null,
               )
             : null,
+          notes && notes.length
+            ? React.createElement(
+                'div',
+                { style: Object.assign({}, S.warn, { margin: '8px 0', fontSize: 12, whiteSpace: 'pre-line' }) },
+                '　· ' + notes.join('\n　· '),
+              )
+            : null,
           React.createElement(
             'div',
             null,
@@ -6175,7 +6204,15 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                           style: Object.assign({}, S.inp, { flex: 1, width: 'auto', minWidth: 140 }),
                           placeholder: '搜关键词',
                           value: 删搜,
-                          onChange: (e) => set删搜(e.target.value),
+                          onChange: (e) => {
+                            // 2026-12-15（GPT 复核 #03）：搜索词一变，旧的勾选和确认条都作废 ——
+                            //   不然后台还留着看不见的勾选，一按「批量清掉」就清到屏外去了。
+                            set删搜(e.target.value)
+                            set选中清({})
+                            set批清问(false)
+                            set批回问(false)
+                            setConfirm((c) => (c && (c.kind === 'purge' || c.kind === 'purgeall') ? null : c))
+                          },
                         }),
                         // 2026-12-09（主人定的）：不放「清掉」按钮，要清空直接删字。
                         // ⭐ 一键全选 ✓
@@ -6375,7 +6412,7 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
                                       wordBreak: 'break-word',
                                     }),
                                   },
-                                  '为什么收起来：' + m.已被取代.为什么,
+                                  '为什么收起来：' + m.已被取代.为什么 + '　·　原因：' + (m.已被取代.原因 || '不详（老记录，按历史看）'),
                                 )
                               : null,
                           ),
