@@ -2791,7 +2791,43 @@ const 洗键进度 = { 已: 0, 总: 0, 在跑: false, 干跑: false }
         const s = (d.sessions || []).find((x) => x.id === open)
         if (!s) return React.createElement('div', { style: S.wrap }, 强制 ? '这个会话还没有记忆（在对话里让她记一条，或换个会话）' : '找不到这个会话')
         const tr = (s.traces || []).slice(-1)[0]
-        const 删 = (id, action) => post('/delete', { session: open, id, action }).then(() => { setConfirm(null); load() })
+        // 2026-12-14（外部复核第二轮）：**单条删除 / 找回也要看返回值、也要给提示。**
+        //   以前 `.then(() => { setConfirm(null); load() })` —— 接口回 ok:false（比如「没删干净：
+        //   全局.json 被占着」）也当成功，界面一点提示都没有；找回来的那条如果还勾着，
+        //   「批量清掉(N)」的 N 也还是旧的（实际只会清掉 1 条）。现在：失败就把后端的话显示出来，
+        //   找回成功就把它的勾去掉。
+        const 删 = (id, action) =>
+          post('/delete', { session: open, id, action })
+            .then((r) => {
+              setConfirm(null)
+              if (!r || r.ok === false) {
+                const 头 = action === 'restore' ? '找回失败：' : action === 'purge' ? '彻底清掉失败：' : '没删成：'
+                setNotes([头 + ((r && (r.message || r.error)) || '？')])
+                load()
+                return
+              }
+              if (action === 'restore') {
+                set选中清((旧) => {
+                  if (!旧 || !旧[id]) return 旧
+                  const 新 = Object.assign({}, 旧)
+                  delete 新[id]
+                  return 新
+                })
+              } else if (action === 'purge') {
+                set选中清((旧) => {
+                  if (!旧 || !旧[id]) return 旧
+                  const 新 = Object.assign({}, 旧)
+                  delete 新[id]
+                  return 新
+                })
+              }
+              setNotes(['✓ ' + ((r && r.message) || '好了')])
+              load()
+            })
+            .catch((e) => {
+              setConfirm(null)
+              setNotes(['没成：' + String((e && e.message) || e)])
+            })
         // /* layer-ui 2026-12-03 */
         // 换层：点一下在 会话 → 区域 → 全局 之间轮
         const 换层 = (id, 当前) => {
