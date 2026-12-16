@@ -92,7 +92,10 @@ if (端口 && 端口 !== '0') {
   const 地址 = 'http://127.0.0.1:' + 端口 + '/dsh-whale-heart/state'
   try {
     const r = await fetch(地址, { signal: AbortSignal.timeout(5000) })
-    if (!r.ok) 错('插件接口返回 ' + r.status, '地址：' + 地址 + '\n    可能是 dsh 没起，或者插件没加载')
+    if (r.status === 401 || r.status === 403) {
+      // 管理接口有准入：CLI 探测不带宿主凭证，401/403 恰恰说明路由挂上了并且拦住了外来请求
+      对('运行中的插件路由已挂上' + (r.status === 401 ? '（401：准入要宿主凭证，属正常）' : '（403：准入拒了这次探测）'))
+    } else if (!r.ok) 错('插件接口返回 ' + r.status, '地址：' + 地址 + '\n    可能是 dsh 没起，或者插件没加载')
     else {
       const j = await r.json()
       if (j && j.ok === true) 对('运行中的插件在答话', '会话 ' + String(j.key || '—').slice(0, 8) + '，关系 ' + ((j.关系 || []).length) + ' 条')

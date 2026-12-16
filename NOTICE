@@ -1,0 +1,72 @@
+NOTICE — 来源与许可说明
+======================
+
+本仓库是第三方 DSH 插件「铸心」（dsh-whale-heart），与 DeepSeek 官方没有隶属、合作或背书关系。
+本文件说明仓库内不同来源代码的许可对应关系；许可全文以 LICENSE、LICENSE-dsh-emotion-memory、
+LICENSE-鱼的记忆 为准。
+
+一、许可文件
+------------
+
+- LICENSE：本 fork 自己编写的部分，MIT，版权人 endlessstary（GitHub）／endlessstarry（npm）。
+- LICENSE-dsh-emotion-memory：上游 xsy822/dsh-emotion-memory 0.1.4 的 MIT 许可原文（作者 xiaoshiyan），原样保留。
+- LICENSE-鱼的记忆：上游 Yuuyuko-uu/dsh-fish-memory 的「Yuuyuko-uu 插件许可 1.2」全文，原样保留，不得删改。
+
+二、来源与文件对应
+------------------
+
+1. 派生自 xsy822/dsh-emotion-memory（MIT，原作者 xiaoshiyan）
+   - lib/axes.js（已修改）
+   - lib/index.js（来自上游 lib/index.js，已修改并加入本 fork 的新功能）
+   - lib/judge.js（已修改）
+   - lib/memory.js（已修改）
+   - lib/model.js（已修改）
+   - lib/store.js（已修改）
+   - client.js 中来自上游 client.js 的部分
+   上游 MIT 许可原文见 LICENSE-dsh-emotion-memory；本 fork 对这些文件的修改如无另行说明，仍按 MIT 提供。
+
+2. 派生自 Yuuyuko-uu/dsh-fish-memory（Yuuyuko-uu 插件许可 1.2，原作者 Yuuyuko-uu）
+   - lib/记忆后端.js（来自上游 lib/index.js，已修改）
+   - lib/store-merge.mjs（已修改）
+   - lib/层.mjs（已修改）
+   - lib/词典-来源.txt（已修改）
+   - lib/atomic-file.mjs（原样）
+   - lib/selfupdate.mjs（原样）
+   - lib/准入.mjs（原样）
+   - lib/生成档案.js（原样）
+   - client.js 中来自上游 client.js 的部分
+   这些文件及本 fork 对它们的修改，继续适用 LICENSE-鱼的记忆（或更严格的许可）；再分发时请遵守该许可
+   第 5、6、7、8 条：保留许可全文、第一屏写明派生自原仓库及原作者、说明改了哪些部分、不得声称原创，
+   也不得删除、替换或隐藏署名。
+
+3. 两个上游共有的宿主依赖文件
+   - lib/hostdeps.mjs 与 dsh-emotion-memory、dsh-fish-memory 两个上游的同名文件内容完全相同；
+     两边许可文件均随包保留。
+
+4. 来自 jieba 的词表（MIT）
+   - lib/词典.txt、lib/词频.txt 来自 fxsjy/jieba 的 extra_dict/dict.txt.small（MIT，Copyright (c) 2013 Sun Junyi）。
+   - 版权、许可原文与来源说明见 lib/词典-来源.txt。
+   - lib/领域词.txt 是本 fork 自己的补充词表。
+
+5. 本 fork 新写的内容（MIT）
+   - lib/事件.js、lib/余震.js、lib/关系.js、lib/关系存储.js、lib/分词.js、lib/回忆.js、lib/回顾.js、
+     lib/图片.js、lib/安抚.js、lib/底色.js、lib/快评.js、lib/日期.js、lib/日记.js、lib/景物.js、
+     lib/目标栈.js、lib/睡意.js、lib/睡眠.js、lib/短句.js、lib/短期计划.js、lib/联想.js、lib/脱敏.js、
+     lib/节律.js、lib/链接.js
+   - lib/哄鱼饵.txt、lib/安抚词.txt、lib/领域词.txt
+   - 检查安装.mjs、README.md、docs/ 等中由本 fork 新写的部分，以及 lib/index.js、client.js 中本 fork 新写的部分
+   这些内容适用 LICENSE（MIT）。文件里混有上游代码的，上游部分仍按各自许可处理。
+
+三、第三方依赖
+--------------
+
+onnxruntime-node、@huggingface/transformers 是 npm 可选依赖，不随本仓库源码复制分发；它们适用各自项目的许可。
+项目实际使用的上游许可全文与修改记录分别见 LICENSE-鱼的记忆 和 CHANGELOG.md。
+
+四、商标与名称
+--------------
+
+本仓库的代码许可只授予版权层面的权利，不授予任何商标、名称或标识的使用权。
+「铸心」项目名称及其 logo（如有）的相关权利归相应权利人所有。
+「DeepSeek」「DeepSeek Harness」「DSH」等名称与标识归深度求索公司或其关联权利人所有；
+本项目是第三方作品，并非官方产品，也未获得其背书。

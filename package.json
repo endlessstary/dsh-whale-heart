@@ -1,8 +1,11 @@
 {
   "name": "dsh-whale-heart",
-  "version": "0.9.2",
+  "version": "0.9.3",
   "description": "铸心：PAD 情绪场 + 带情感指纹的记忆 + 她自己的主观评分（情绪部分派生自 xsy822/dsh-emotion-memory 0.1.4，记忆部分派生自 Yuuyuko-uu/dsh-fish-memory，原作者见 README 第一屏）",
   "type": "module",
+  "scripts": {
+    "test": "node tests/run.mjs"
+  },
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
@@ -33,13 +36,16 @@
     "memory",
     "affective-computing"
   ],
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE-鱼的记忆",
   "files": [
     "lib",
     "client.js",
     "cordis.patch.yml",
     "README.md",
     "CHANGELOG.md",
+    "LICENSE",
+    "LICENSE-dsh-emotion-memory",
+    "NOTICE",
     "docs/注入顺序约定.md",
     "检查安装.mjs",
     "LICENSE-鱼的记忆",
@@ -49,7 +55,8 @@
     "docs/依据-PAD与文献.md",
     "docs/竞品对比.md",
     "docs/唯一参数表.md",
-    "docs/分层配额.md"
+    "docs/分层配额.md",
+    "docs/空catch审计-2026-12-16.md"
   ],
   "engines": {
     "dsh": ">=0.2.1-rc.2"

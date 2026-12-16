@@ -1,4 +1,5 @@
 // 铸心 设置页 —— 铸心模型 0.1
+// 混合来源：含 dsh-fish-memory（Yuuyuko-uu 插件许可 1.2）、dsh-emotion-memory（MIT，原作者 xiaoshiyan）及本 fork 新写的部分；许可见 NOTICE。
 // 三个页签：心情（含记录）/ 记忆 / 设置（会话绑定 + 导出导入 → 一行分段按键切换：心情 / 睡眠 / 关系 / 记忆 四节设置）
 // 顶部统一一个「看哪份」：默认看第一个活跃会话，可以下拉切换查看。
 window.__ModuleLoader__.load({
@@ -1410,9 +1411,9 @@ window.__ModuleLoader__.load({
       const 劲 = Math.round(Number(st.energy) || 0)
       const 百 = (x) => Math.round((Number(x) || 0) * 100) + '%'
       const 钟 = (h) => {
-        const n = ((Number(h) || 0) + 24) % 24
-        const m = Math.round((n % 1) * 60)
-        return String(Math.floor(n) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')
+        // 2026-12-15：分钟四舍五入到 60 要进位（23:59.6 → 00:00）
+        const 总分 = ((Math.round((((Number(h) || 0) % 24) + 24) % 24 * 60)) % 1440 + 1440) % 1440
+        return String(Math.floor(总分 / 60)).padStart(2, '0') + ':' + String(总分 % 60).padStart(2, '0')
       }
       const 相 = 睡.相位 || {}
       const 行 = (名, 值, 注) => h('div', { 'data-em-row': '' }, h('span', {}, 名), h('span', {}, 值 + (注 ? '　' + 注 : '')))
@@ -1427,7 +1428,7 @@ window.__ModuleLoader__.load({
             h('div', { 'data-em-sub': '' }, '睡眠压力：' + 百(睡.压力)),
             h('div', { 'data-em-sub': '' }, '睡眠惯性：' + 百(睡.惯性)),
             h('div', { 'data-em-sub': '' }, '昼夜节律：' + 百(睡.节律)),
-            h('div', { 'data-em-sub': '' }, '鱼眠之钟：' + (Math.round(Number(相.睡点) || 23) % 24) + ' 点睡 / ' + (Math.round(Number(相.醒点) || 7) % 24) + ' 点醒'
+            h('div', { 'data-em-sub': '' }, '鱼眠之钟：' + 钟(Number.isFinite(Number(相.睡点)) ? Number(相.睡点) : 23) + ' 睡 / ' + 钟(Number.isFinite(Number(相.醒点)) ? Number(相.醒点) : 7) + ' 醒'
               + (Number(相.置信) >= 0.4 ? '（此数据置信度：' + 百(相.置信) + '）' : '（待更多数据确定）')),
             h('div', { 'data-em-sub': '' }, '此为状态，而非命令'))),
         昨日睡眠(料.昨晚, 相),
@@ -1470,36 +1471,51 @@ window.__ModuleLoader__.load({
           上止 = b
         }
       }
-      const 条子 = []
-      for (const x of (Array.isArray(记录) ? 记录 : [])) {
-        const a = new Date(Number(x.起))
-        const b = new Date(Number(x.止))
-        if (!Number.isFinite(a.getTime()) || !Number.isFinite(b.getTime()) || b.getTime() <= a.getTime()) continue
-        const i = 行号(b)
-        if (i < 0 || i >= 天) continue
+      // 2026-12-15（主人说明的配色）：睡觉是蓝色，中途醒着是橙色，再次睡着又是蓝色。
+      //   以前这里把「续睡的那段」涂成橙色（正好反了）—— 现在睡着的一律蓝，橙色只画两段之间的空档。
+      const 添一段 = (起t, 止t, i, 色, 键, 外扩 = 0) => {
         const y = 轴高 + i * 行高 + 3
-        let t = a.getTime()
+        let t = 起t
         let 护 = 0
-        while (t < b.getTime() && 护 < 4) {
+        while (t < 止t && 护 < 4) {
           护 += 1
           const d = new Date(t)
           const 零点 = new Date(d)
           零点.setHours(24, 0, 0, 0)
-          const 段止 = Math.min(b.getTime(), 零点.getTime())
-          const x1 = X(时(new Date(t)))
-          const x2 = 段止 >= 零点.getTime() ? X(24) : X(时(new Date(段止)))
+          const 段止 = Math.min(止t, 零点.getTime())
+          let x1 = X(时(new Date(t)))
+          let x2 = 段止 >= 零点.getTime() ? X(24) : X(时(new Date(段止)))
+          // 橙色空档往两边多盖一点、方角：盖住相邻蓝段自己的圆角，交界处不会凹下去
+          // （整条夜里只在外侧两端看得到圆角）
+          if (外扩) { x1 = Math.max(X(0), x1 - 外扩); x2 = Math.min(X(24), x2 + 外扩) }
           条子.push(h('rect', {
-            key: 'b' + i + '-' + t,
+            key: 键 + i + '-' + t,
             x: x1,
             y,
             width: Math.max(2, x2 - x1),
             height: 行高 - 6,
-            rx: 2,
-            fill: 续睡.has(Number(x.起)) ? 眠橙 : 眠蓝,
+            rx: 色 === 眠橙 ? 0 : 2,
+            fill: 色,
             opacity: 0.9,
           }))
           t = 段止
         }
+      }
+      const 条子 = []
+      const 段序 = (Array.isArray(记录) ? 记录 : [])
+        .filter((x) => x && Number.isFinite(Number(x.起)) && Number.isFinite(Number(x.止)) && Number(x.止) > Number(x.起))
+        .sort((a, b) => Number(a.起) - Number(b.起))
+      let 上段 = null
+      for (const x of 段序) {
+        const a = Number(x.起)
+        const b = Number(x.止)
+        const i = 行号(new Date(b))
+        if (i >= 0 && i < 天) {
+          添一段(a, b, i, 眠蓝, 'b')
+          // 这一段是「醒来又睡回去」的话，它跟上一段之间的空档就是中途醒着的时间 → 橙色
+          if (上段 && 续睡.has(a) && a > Number(上段.止)) 添一段(Number(上段.止), a, i, 眠橙, 'g', 1.2)
+        }
+        上段 = x
       }
       // 竖网格：0 / 6 / 12 / 18 / 24 点
       const 网格 = [0, 6, 12, 18, 24].map((v) => {
@@ -1531,11 +1547,11 @@ window.__ModuleLoader__.load({
         h('div', { style: { width: '100%', maxHeight: 430, overflowY: 'auto', overflowX: 'hidden', color: 'inherit' } },
           h('svg', { viewBox: '0 0 ' + 宽 + ' ' + 高, width: '100%', height: 'auto', role: 'img', 'aria-label': '最近 30 天的睡眠条带图' },
             ...网格, ...行们, ...相位线, ...条子)),
-        h('div', { 'data-em-note': '' }, '横轴代表 24 小时，纵轴代表日期（从上到下，从新至旧排列），图表中的虚线代表大肥鱼的常规睡眠时间与苏醒时间，即「鱼眠之钟」'))
+        h('div', { 'data-em-note': '' }, '横轴代表 24 小时，纵轴代表日期（从上到下，从新至旧排列），图表中的虚线代表大肥鱼的常规睡眠时间与苏醒时间，即「鱼眠之钟」；蓝色部分表示鱼睡觉的时长，橙色部分表示鱼中途醒来的时长'))
     }
 
-    // 睡眠条带的两个颜色（2026-12-11 主人定的）：一觉的**第一段**是午夜蓝，
-    // 被打断又睡回去的那几段是柑橘橙——一眼就能看出「这一夜断过」。
+    // 睡眠条带的两个颜色（2026-12-11 主人定，2026-12-15 按他的说明改对）：睡觉是午夜蓝，
+    // 中途醒着是柑橘橙，再次睡着又是蓝色——一眼就能看出「这一夜断过」。
     const 眠蓝 = '#0F3460'
     const 眠橙 = '#FF6B35'
 
@@ -1552,9 +1568,12 @@ window.__ModuleLoader__.load({
         const d = new Date(Number(ms))
         return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0')
       }
-      const 小时 = Number(昨晚.小时) || 0
-      const 时数 = Math.floor(小时)
-      const 分数 = Math.round((小时 - 时数) * 60)
+      // 2026-12-15：总时长按分段实算（存着的 小时 是一位小数，10.74h 会被显示成 10h42m）；
+      //   分钟四舍五入到 60 要进位。
+      const 睡过 = (昨晚.段们 || []).reduce((a, x) => a + Math.max(0, Number(x.止) - Number(x.起)), 0) / 3600000
+      let 时数 = Math.floor(睡过)
+      let 分数 = Math.round((睡过 - 时数) * 60)
+      if (分数 >= 60) { 时数 += 1; 分数 -= 60 }
       const 差值 = (实际, 基准) => {
         const a = ((实际 % 24) + 24) % 24
         const b = ((Number(基准) || 0) % 24 + 24) % 24
@@ -1573,7 +1592,6 @@ window.__ModuleLoader__.load({
       const 醒差 = 差值(止钟.getHours() + 止钟.getMinutes() / 60, 相 && 相.醒点)
       // 醒着按分段实算：跨度里没在睡的那些空档。以前直接读存着的 醒着，老数据里可能把
       // 一整段睡眠也算成醒着（于是「睡了 7 小时 30 分、醒着 24 小时」）。
-      const 睡过 = 昨晚.段们.reduce((a, x) => a + Math.max(0, Number(x.止) - Number(x.起)), 0) / 3600000
       const 醒着 = Math.max(0, 跨度 / 3600000 - 睡过)
       // 跨度超过一天时把日期一起写上——只写 23:00 → 07:03，看不出中间隔了整整一个白天
       const 跨天 = 跨度 > 24 * 3600000
@@ -1588,19 +1606,24 @@ window.__ModuleLoader__.load({
           '睡了 ' + 时数 + ' 小时' + (分数 ? ' ' + 分数 + ' 分' : '')),
         h('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: 11, opacity: 0.55, marginTop: 6 } },
           h('span', {}, 钟长(起)), h('span', {}, 钟长(止))),
-        h('div', { style: { position: 'relative', height: 12, borderRadius: 6, background: 'rgba(127,127,127,.14)', overflow: 'hidden', marginTop: 3 } },
-          ...(昨晚.段们.map((x, i) => {
-            const a = Math.max(0, Math.min(1, (Number(x.起) - 起) / 跨度))
-            const b = Math.max(0, Math.min(1, (Number(x.止) - 起) / 跨度))
+        // 2026-12-15：睡觉是蓝、中途醒着是橙、又睡着又是蓝（以前把「睡回去那一段」涂成橙色，反了）
+        //   整条就画成一条长胶囊（圆角只在整条两端），橙色只盖在中间醒着的空档上——
+        //   每段不再各画各的圆角，交界处就不会凹下去。
+        h('div', { style: { position: 'relative', height: 12, borderRadius: 6, background: 眠蓝, overflow: 'hidden', marginTop: 3 } },
+          ...(昨晚.段们.slice(0, -1).map((x, i) => {
+            const 下一 = 昨晚.段们[i + 1]
+            const a = Math.max(0, Math.min(1, (Number(x.止) - 起) / 跨度))
+            const b = Math.max(0, Math.min(1, (Number(下一.起) - 起) / 跨度))
+            if (!(b > a)) return null
             return h('div', {
-              key: 'seg' + i,
+              key: 'gap' + i,
               style: {
                 position: 'absolute', top: 0, bottom: 0,
                 left: (a * 100).toFixed(2) + '%', width: Math.max(0.5, (b - a) * 100).toFixed(2) + '%',
-                background: i === 0 ? 眠蓝 : 眠橙, borderRadius: 4,
+                background: 眠橙,
               },
             })
-          }))),
+          })).filter(Boolean)),
         h('div', { 'data-em-sub': '', style: { marginTop: 8 } },
           '质量 ' + (Math.round((Number(昨晚.质量) || 0) * 100) / 100).toFixed(2)
           + '　中断 ' + (Number(昨晚.中断) || 0) + ' 次'
