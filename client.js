@@ -10,11 +10,43 @@ window.__ModuleLoader__.load({
     const API = '/dsh-whale-heart'
 
     const CSS = `
-[data-em-wrap]{display:flex;flex-direction:column;gap:4px;font-size:13px;}
+/* 2026-12-17：设置页面板自己是个滚动框，内容高矮不一会让右边滚动条忽有忽无，
+   内容宽度跟着变，通栏按钮就会左右跳。这里给整个面板固定一个最小高度（比面板内容区高），
+   让滚动条一直在，切换页签时宽度不再变。 */
+[data-em-wrap]{display:flex;flex-direction:column;gap:4px;font-size:13px;width:100%;box-sizing:border-box;min-width:0;min-height:760px;}
 [data-em-topbar]{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
-[data-em-tabs]{display:flex;gap:6px;}
+[data-em-tabs]{display:flex;gap:4px;border-bottom:1px solid #35333C;}
 [data-em-tab]{padding:5px 12px;border-radius:8px;border:1px solid rgba(127,127,127,.25);background:transparent;cursor:pointer;font-size:12px;color:inherit;}
 [data-em-tab][data-on]{background:rgba(90,140,255,.15);border-color:rgba(90,140,255,.5);}
+/* 顶部七个页签（2026-12-17）：去掉圆角边框排成一条线上的文字，底下一条直线；
+   选中的那块从下往上由深蓝渐变到透明 */
+[data-em-tabs] [data-em-tab]{padding:5px 10px 7px;border:0;border-radius:0;background:transparent;}
+[data-em-tabs] [data-em-tab][data-on]{background:linear-gradient(to top,#D8EFFF,rgba(216,239,255,.35) 72%,rgba(216,239,255,0));border-color:transparent;}
+/* 首页键：通栏「铸心」（2026-12-17，人设卡页的入口） */
+[data-em-home]{display:block;width:100%;box-sizing:border-box;margin-bottom:6px;padding:9px 12px;border-radius:10px;border:1px solid rgba(127,127,127,.25);background:transparent;color:inherit;cursor:pointer;font-size:16px;font-weight:600;letter-spacing:4px;text-align:center;}
+[data-em-home]:hover{border-color:#EDCE73;}
+[data-em-home][data-on]{background-image:linear-gradient(to right,#F7D8D1 0%,#F8DECE 7%,#F8E6C9 14%,#ECEED6 21%,#D1E9E3 29%,#C1E3E9 36%,#B5DCF1 43%,#F7D8D1 50%,#F8DECE 57%,#F8E6C9 64%,#ECEED6 71%,#D1E9E3 79%,#C1E3E9 86%,#B5DCF1 93%,#F7D8D1 100%);background-size:200% 100%;background-repeat:no-repeat;animation:em-home-flow 10s linear infinite;border-color:rgba(90,140,255,.5);}
+@keyframes em-home-flow{from{background-position:100% 50%;}to{background-position:0% 50%;}}
+@media (prefers-reduced-motion: reduce){[data-em-home][data-on]{animation:none;}}
+/* 人设卡页：四个可展开的输入框 */
+[data-em-persona]{display:flex;flex-direction:column;gap:10px;}
+/* 人设卡管理里每张卡的底：像关系卡正面一样用白底 */
+[data-em-persona] [data-em-card]{background:#FFFFFF;}
+/* 管理页吸顶返回栏（人设卡管理 / 记忆管理）：往下滚时返回键吸在顶上，半透明毛玻璃 */
+[data-em-backbar]{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;margin:2px 0 8px;padding:4px 0;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:10px;}
+[data-em-btn][data-em-backbtn]{background:rgba(255,255,255,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-color:rgba(127,127,127,.28);}
+[data-em-persona-box]{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:10px;background:linear-gradient(to top right,#C6C6C6 0%,#5A5D69 50%,#141416 100%);border:1px solid #110D0C;}
+[data-em-persona-box] [data-em-h]{color:#FFFEF9;}
+/* 人设卡框里「展开 / 收起」：浅色在左下、深色在右上，中间渐变；背景 #FFFEF9 */
+[data-em-persona-box] [data-em-btn]{position:relative;background:#FFFFFF;border:0;color:#505050;}
+[data-em-persona-box] [data-em-btn]::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;
+  background:linear-gradient(to top right,#DDE2EA,#2A2D33);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;
+  mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;}
+[data-em-persona-box] textarea{width:100%;box-sizing:border-box;font-family:inherit;font-size:13px;line-height:1.7;color:inherit;background:#FFFFFF;border:1px solid rgba(127,127,127,.3);border-radius:8px;padding:8px 10px;resize:vertical;overflow-y:auto;}
+[data-em-persona-box] textarea:focus{outline:none;border-color:transparent;
+  background-image:linear-gradient(#FFFFFF,#FFFFFF),linear-gradient(to top right,#ffe7a8,#f8c86e);
+  background-origin:padding-box,border-box;background-clip:padding-box,border-box;background-size:100% 100%,100% 100%;background-repeat:no-repeat;}
 [data-em-seg]{display:flex;width:100%;border:1px solid rgba(127,127,127,.25);border-radius:8px;overflow:hidden;margin-bottom:10px;}
 [data-em-seg] > button{flex:1;padding:8px 12px;border:0;background:transparent;cursor:pointer;font-size:12px;color:inherit;}
 [data-em-seg] > button + button{border-left:1px solid rgba(127,127,127,.25);}
@@ -1651,8 +1683,8 @@ window.__ModuleLoader__.load({
       if (仓库) {
         const 库会话 = props.会话 ? (String(props.会话).indexOf('session-') === 0 ? props.会话 : 'session-' + props.会话) : ''
         return h('div', {},
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, margin: '2px 0 8px' } },
-            h('button', { 'data-em-btn': '', onClick: () => set仓库(false) }, '返回'),
+          h('div', { 'data-em-backbar': '' },
+            h('button', { 'data-em-btn': '', 'data-em-backbtn': '', onClick: () => set仓库(false) }, '返回'),
             h('span', { 'data-em-meta': '' }, '记忆管理（增删改 / 换层 / 查重 / 生成档案）')),
           h(鱼记忆.Section, { 会话: 库会话, 强制: true, 隐藏设置卡: true }))
       }
@@ -2150,6 +2182,295 @@ window.__ModuleLoader__.load({
           h(数字, { 键: '遗忘天数', 名: '多久没想起算老（天）', 值: 配.遗忘天数, 步: 10, 存: 改, 说明: '超过这么多天、又没被想起的，进入"已遗忘"' }),
           h(数字, { 键: '遗忘重要阈值', 名: '重要度高于此不忘', 值: 配.遗忘重要阈值, 步: 0.1, 存: 改, 说明: '重要度高于它的不遗忘' })))    }
 
+    // 【人设卡】页（2026-12-17）：卡库 + 会话绑定；四段字 + 卡名，改完自动存。
+    function 人设卡页(props) {
+      const 本会 = String((props && props.会话) || '').replace(/^session-/, '')
+      const [库, set库] = React.useState({ 卡: [], 绑定: {} })
+      const [读好, set读好] = React.useState(false)
+      const [错, set错] = React.useState('')
+      const [状态, set状态] = React.useState('')
+      const [展开, set展开] = React.useState({})
+      const [删确认, set删确认] = React.useState('')
+      const [挑开, set挑开] = React.useState(false)
+      const [挑词, set挑词] = React.useState('')
+      const 挑框 = React.useRef(null)
+      const 待存 = React.useRef({})
+      const [计数, set计数] = React.useState({})
+      const [管理, set管理] = React.useState(false)
+      const [管展, set管展] = React.useState('')
+      const [管确认, set管确认] = React.useState('')
+      const [建开, set建开] = React.useState(false)
+      const [删开, set删开] = React.useState(false)
+
+      React.useEffect(() => {
+        let 有效 = true
+        set错('')
+        fetch(API + '/persona?session=' + encodeURIComponent(本会))
+          .then((r) => r.json())
+          .then((j) => {
+            if (!有效) return
+            if (!j || j.ok === false) { set错('读不到人设卡：' + ((j && j.error) || '未知原因')); set读好(true); return }
+            set库((j && j.库) || { 卡: [], 绑定: {} })
+            set计数((j && j.计数) || {})
+            set读好(true)
+          })
+          .catch((e) => { if (有效) { set错('读不到人设卡：' + ((e && e.message) || e)); set读好(true) } })
+        return () => { 有效 = false }
+      }, [本会])
+
+      const 提交 = (体, 收库) => fetch(API + '/persona', {
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(体 || {}),
+      }).then((r) => r.json()).then((j) => {
+        if (!j || j.ok === false) { set错((j && j.error) || '操作没成'); set状态(''); return null }
+        set错('')
+        if (j.计数) set计数(j.计数)
+        if (收库 && j.库) set库(j.库)
+        return j
+      }).catch((e) => { set错('保存不了：' + ((e && e.message) || e)); set状态(''); return null })
+
+      const 绑定id = (库 && 库.绑定 && 库.绑定[本会]) || ''
+      const 在库卡们 = (库.卡 || []).filter((x) => x && !x.删除于)
+      const 已删卡们 = (库.卡 || []).filter((x) => x && x.删除于)
+      const 当前卡 = 在库卡们.find((x) => x.id === 绑定id) || null
+      const 绑定数 = 当前卡 ? Object.values((库 && 库.绑定) || {}).filter((v) => v === 当前卡.id).length : 0
+
+      const 选卡 = (id) => {
+        set挑开(false); set挑词(''); set删确认('')
+        提交({ 动作: '绑定', 会话: 本会, 卡: id }, true)
+      }
+      const 挑词净 = 挑词.trim().toLowerCase()
+      const 卡候选 = 在库卡们.filter((c) => !挑词净 || String(c.名 || '').toLowerCase().includes(挑词净) || String(c.id).toLowerCase().includes(挑词净))
+      const 有不绑 = !挑词净 || '不绑卡'.includes(挑词净)
+      const 选中候选 = 卡候选.find((c) => c.id === 绑定id) || null
+      const 其余候选 = 卡候选.filter((c) => !选中候选 || c.id !== 选中候选.id)
+
+      const 存字段 = (id, 键, 值) => {
+        set状态('保存中…')
+        return 提交({ 动作: '保存', 卡: id, 字段: { [键]: 值 } }, false).then((j) => { if (j) set状态('已保存') })
+      }
+      const 排存 = (id, 键, 值) => {
+        const k = id + '|' + 键
+        const 旧 = 待存.current[k]
+        if (旧 && 旧.timer) clearTimeout(旧.timer)
+        const timer = setTimeout(() => { delete 待存.current[k]; 存字段(id, 键, 值) }, 700)
+        待存.current[k] = { id, 键, 值, timer }
+      }
+      const 立刻存 = (id, 键, 值) => {
+        const k = id + '|' + 键
+        const 旧 = 待存.current[k]
+        if (!旧) return
+        if (旧.timer) clearTimeout(旧.timer)
+        delete 待存.current[k]
+        存字段(id, 键, 值)
+      }
+      const 改字段 = (键, 值) => {
+        if (!当前卡) return
+        const id = 当前卡.id
+        set库((prev) => Object.assign({}, prev, { 卡: (prev.卡 || []).map((x) => x.id === id ? Object.assign({}, x, { [键]: 值 }) : x) }))
+        排存(id, 键, 值)
+      }
+      const 新建 = () => {
+        set删确认('')
+        提交({ 动作: '新建', 会话: 本会 }, true).then((j) => { if (j) set状态('已新建，写好的字会自动保存') })
+      }
+      const 删卡 = (id) => {
+        if (删确认 !== id) { set删确认(id); return }
+        set删确认('')
+        for (const k of Object.keys(待存.current)) {
+          if (k.startsWith(id + '|')) { clearTimeout(待存.current[k].timer); delete 待存.current[k] }
+        }
+        提交({ 动作: '删卡', 卡: id }, true).then((j) => { if (j) set状态(j.message || '已移进「已删人设卡」，记忆都留着') })
+      }
+
+      const 框 = (键, 占位) => {
+        const 展开着 = !!展开[键]
+        return h('div', { key: 键, 'data-em-persona-box': '' },
+          h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 } },
+            h('div', { 'data-em-h': '', style: { margin: 0 } }, 键),
+            h('button', {
+              type: 'button', 'data-em-btn': '', style: { padding: '2px 10px', fontSize: 11 },
+              onClick: () => set展开((x) => Object.assign({}, x, { [键]: !x[键] })),
+            }, 展开着 ? '收起' : '展开')),
+          h('textarea', {
+            'data-em-input': '', rows: 展开着 ? 16 : 4, value: (当前卡 && 当前卡[键]) || '', placeholder: 占位,
+            style: { width: '100%', boxSizing: 'border-box', minHeight: 88, maxHeight: 展开着 ? 520 : 180, overflowY: 'auto' },
+            onChange: (e) => 改字段(键, e.target.value),
+            onBlur: (e) => { if (当前卡) 立刻存(当前卡.id, 键, e.target.value) },
+          }))
+      }
+
+      // ── 人设卡管理（2026-12-17）：已建 / 已删两栏；点卡看 id、绑定数与记忆数 ──
+      const 管理改 = (动作, id, 默认话) => {
+        set管确认('')
+        set错('')
+        return 提交({ 动作, 卡: id }, true).then((j) => { if (j) set状态((j && j.message) || 默认话) })
+      }
+      const 确认钮 = (键, 动作, id, 文案, 确认文案) => {
+        if (管确认 !== 键) {
+          return h('button', { type: 'button', 'data-em-btn': '', onClick: () => set管确认(键) }, 文案)
+        }
+        return h('button', { type: 'button', 'data-em-btn': '', onClick: () => 管理改(动作, id, 文案) }, 确认文案)
+      }
+      const 复制编号 = (id) => {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(id).then(() => set状态('已复制卡 id')).catch(() => set状态('复制不了，手动复制：' + id))
+          } else set状态('复制不了，手动复制：' + id)
+        } catch (e) { set状态('复制不了，手动复制：' + id) }
+      }
+      const 管卡项 = (c, 已删) => {
+        const id = String(c.id || '')
+        const 开 = 管展 === id
+        const 数 = (计数 && 计数[id]) || { 在: 0, 删: 0 }
+        const 绑数 = Object.values((库 && 库.绑定) || {}).filter((v) => v === id).length
+        return h('div', { key: id, 'data-em-card': '' },
+          h('button', {
+            type: 'button', 'data-em-btn': '',
+            style: { width: '100%', boxSizing: 'border-box', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, fontWeight: 600, textAlign: 'left' },
+            onClick: () => { set管展(开 ? '' : id); set管确认('') },
+          },
+            h('span', {}, c.名 + (已删 ? '（已删）' : '')),
+            h('span', { style: { fontWeight: 400, fontSize: 11, opacity: 0.7 } }, 开 ? '收起 ▴' : '展开 ▾')),
+          ...(开 ? [
+            h('div', { key: 'id', 'data-em-meta': '', style: { display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', wordBreak: 'break-all' } },
+              'id：' + id + ' ',
+              h('button', { type: 'button', 'data-em-btn': '', style: { padding: '1px 8px', fontSize: 11 }, onClick: () => 复制编号(id) }, '复制编号')),
+            h('div', { key: 'info', 'data-em-note': '', style: { margin: 0 } },
+              (已删 ? ('删除于 ' + (c.删除于 || '') + '；') : '') + '已绑会话 ' + 绑数 + ' 个；名下记忆：启用 ' + 数.在 + ' 条，已删 ' + 数.删 + ' 条'),
+            h('div', { key: 'ops', style: { display: 'flex', flexWrap: 'wrap', gap: 8 } },
+              ...(已删 ? [
+                h('button', { key: 'res', type: 'button', 'data-em-btn': '', onClick: () => 管理改('恢复卡', id, '人设卡已恢复') }, '恢复人设卡'),
+                确认钮(id + '|清空', '清空卡记忆', id, '清空此卡记忆', '再点一次确认清空（' + 数.在 + ' 条）'),
+                确认钮(id + '|彻底', '彻底删卡', id, '彻底删除（卡+记忆）', '再点一次确认彻底删除'),
+              ] : [
+                确认钮(id + '|清空', '清空卡记忆', id, '清空此卡记忆', '再点一次确认清空（' + 数.在 + ' 条）'),
+                确认钮(id + '|删卡', '删卡', id, '删除此卡', '再点一次确认删除'),
+              ])),
+          ] : []))
+      }
+
+      if (管理) {
+        return h('div', { 'data-em-persona': '' },
+          h('div', { 'data-em-backbar': '' },
+            h('button', { type: 'button', 'data-em-btn': '', 'data-em-backbtn': '', onClick: () => { set管理(false); set管展(''); set管确认(''); set状态(''); set错('') } }, '返回'),
+            h('span', { 'data-em-meta': '' }, '人设卡管理')),
+          ...(错 ? [h('div', { key: 'err', 'data-em-note': '', style: { color: '#c0392b' } }, 错)] : []),
+          ...(状态 ? [h('div', { key: 'st', 'data-em-note': '', style: { margin: 0 } }, 状态)] : []),
+          h('div', { 'data-em-sec': '', style: { marginTop: 0 } },
+            h('div', { 'data-em-h': '', style: { margin: 0, cursor: 'pointer' }, onClick: () => set建开(!建开) }, (建开 ? '▾ ' : '▸ ') + '已建人设卡（' + 在库卡们.length + ' 张）'),
+            h('div', { 'data-em-note': '', style: { margin: 0 } }, '未被删除的人设卡在此处可见，可以清空记忆或删除'),
+            ...(建开 ? (在库卡们.length ? 在库卡们.map((c) => 管卡项(c, false)) : [h('div', { key: 'none', 'data-em-note': '', style: { margin: 0 } }, '还没有现役人设卡')]) : [])),
+          h('div', { 'data-em-sec': '' },
+            h('div', { 'data-em-h': '', style: { margin: 0, cursor: 'pointer' }, onClick: () => set删开(!删开) }, (删开 ? '▾ ' : '▸ ') + '已删人设卡（' + 已删卡们.length + ' 张）'),
+            h('div', { 'data-em-note': '', style: { margin: 0 } }, '已删的人设卡在此处可见，可以恢复、清空记忆或彻底删除'),
+            ...(删开 ? (已删卡们.length ? 已删卡们.map((c) => 管卡项(c, true)) : [h('div', { key: 'none', 'data-em-note': '', style: { margin: 0 } }, '没有已删的人设卡')]) : [])))
+      }
+
+      return h('div', { 'data-em-persona': '' },
+        h('div', { 'data-em-hero': '' },
+          h('div', { 'data-em-big': '' }, '人设卡'),
+          h('div', { 'data-em-sub': '' }, '按会话绑定（同一张人设卡可被多个会话绑定）：可在下方为当前会话选择一张人设卡绑定，亦可选择「不绑卡」，当前会话便不会注入人设卡提示词')),
+        h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
+          h('span', {}, '当前会话的人设卡：'),
+          h('div', { style: { position: 'relative', flex: '1 1 160px', minWidth: 150, maxWidth: 320, zIndex: 挑开 ? 41 : 'auto' } },
+            h('div', {
+              style: { display: 'flex', alignItems: 'center', width: '100%', border: '1px solid rgba(127,127,127,.28)', borderRadius: 8, overflow: 'hidden' },
+            },
+              h('input', {
+                ref: 挑框,
+                'data-em-input': '', type: 'text', value: 挑词, placeholder: 当前卡 ? 当前卡.名 : '不绑卡',
+                title: '点一下就能打字搜人设卡',
+                style: { flex: 1, minWidth: 0, border: 0, background: 'transparent', padding: '5px 8px', fontSize: 12, outline: 'none' },
+                onFocus: () => set挑开(true),
+                onChange: (e) => { set挑词(e.target.value); set挑开(true) },
+                onKeyDown: (e) => {
+                  if (e.key === 'Escape') { set挑开(false); set挑词('') }
+                  if (e.key === 'Enter') {
+                    const q = 挑词.trim().toLowerCase()
+                    const 中 = 卡候选.find((c) => String(c.名 || '').toLowerCase() === q)
+                    if (中) 选卡(中.id)
+                    else if (q === '不绑卡') 选卡('')
+                  }
+                },
+              }),
+              h('button', {
+                type: 'button', title: '展开全部人设卡',
+                style: { flex: 'none', border: 0, borderLeft: '1px solid rgba(127,127,127,.22)', background: 'transparent', color: 'inherit', cursor: 'pointer', padding: '5px 9px', fontSize: 12, lineHeight: 1.2 },
+                onClick: () => { set挑开(true); try { 挑框.current && 挑框.current.focus() } catch { /* ignore */ } },
+              }, '▾')),
+            ...(挑开 ? [
+              h('div', { key: 'mask', style: { position: 'fixed', inset: 0, zIndex: 39 }, onClick: () => { set挑开(false); set挑词('') } }),
+              h('div', {
+                key: 'pop',
+                style: {
+                  position: 'absolute', top: '100%', left: 0, zIndex: 40, marginTop: 4, width: 300, maxWidth: '90vw', padding: 6, borderRadius: 8,
+                  background: 'Canvas', color: 'CanvasText', border: '1px solid rgba(127,127,127,.35)', boxShadow: '0 10px 28px rgba(0,0,0,.22)',
+                },
+              },
+                h('div', { style: { maxHeight: 260, overflowY: 'auto' } },
+                  ...(() => {
+                    const 排 = []
+                    if (选中候选) {
+                      排.push(h('div', {
+                        key: 选中候选.id,
+                        style: {
+                          padding: '6px 8px', borderRadius: 6, cursor: 'pointer', fontSize: 12,
+                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                          background: 'rgba(90,140,255,.16)',
+                        },
+                        title: 选中候选.名,
+                        onClick: () => 选卡(选中候选.id),
+                      }, (选中候选.名 || 选中候选.id.slice(0, 12)) + '（当前）'))
+                    }
+                    if (有不绑) {
+                      排.push(h('div', {
+                        key: 'unbind',
+                        style: { padding: '6px 8px', borderRadius: 6, cursor: 'pointer', fontSize: 12, background: !绑定id ? 'rgba(90,140,255,.16)' : 'transparent' },
+                        onClick: () => 选卡(''),
+                      }, '不绑卡'))
+                    }
+                    for (const c of 其余候选) {
+                      排.push(h('div', {
+                        key: c.id,
+                        style: {
+                          padding: '6px 8px', borderRadius: 6, cursor: 'pointer', fontSize: 12,
+                          overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap',
+                          background: 'transparent',
+                        },
+                        title: c.名,
+                        onClick: () => 选卡(c.id),
+                      }, (c.名 || c.id.slice(0, 12))))
+                    }
+                    return 排.length ? 排 : [h('div', { key: 'none', 'data-em-note': '', style: { padding: '6px 8px' } }, '没有匹配的人设卡')]
+                  })()),
+                ),
+            ] : [])
+          ),
+          h('button', { type: 'button', 'data-em-btn': '', onClick: 新建 }, '新建'),
+          ...(当前卡 ? [h('button', { key: 'del', type: 'button', 'data-em-btn': '', onClick: () => 删卡(当前卡.id) },
+            删确认 === 当前卡.id ? '再点一次确认删除' : '删除此卡')] : []),
+          h('button', { type: 'button', 'data-em-btn': '', onClick: () => { set管理(true); set管展(''); set管确认(''); set建开(false); set删开(false); set错(''); set状态(''); set挑开(false); set挑词('') } }, '人设卡管理')),
+        ...(错 ? [h('div', { key: 'err', 'data-em-note': '', style: { color: '#c0392b' } }, 错)] : []),
+        ...(状态 ? [h('div', { key: 'st', 'data-em-note': '', style: { margin: 0 } }, 状态)] : []),
+        ...(!读好 ? [h('div', { key: 'ld', 'data-em-note': '' }, '读着呢…')]
+          : !当前卡 ? [h('div', { key: 'none', 'data-em-note': '' }, '此会话还未绑定人设卡：在上方选择一张卡，或点击「新建」')]
+          : [
+            h('div', { key: 'nm', style: { display: 'flex', alignItems: 'center', gap: 8 } },
+              h('span', {}, '卡名：'),
+              h('input', {
+                'data-em-input': '', type: 'text', value: 当前卡.名, placeholder: '给这张卡起个名字',
+                style: { flex: 1, minWidth: 120 },
+                onChange: (e) => 改字段('名', e.target.value),
+                onBlur: (e) => 立刻存(当前卡.id, '名', e.target.value),
+              })),
+            h('div', { key: 'cnt', 'data-em-note': '', style: { margin: 0 } }, '此卡已绑定 ' + 绑定数 + ' 个会话'),
+            框('她是谁', '名字、身份、外貌……'),
+            框('她是什么样的鱼', '性格、喜好、在意什么……'),
+            框('她会如何说话', '语气、口癖、如何称呼他人……'),
+            框('补充', '其他想让她知道或注意的……'),
+          ]))
+    }
+
     // 兜底：任何一页渲染出错都把错显示出来，不再整块白屏。
     // （2026-11-28 那次就是这样：`const { w, h } = 尺` 把画元素用的 h 盖成了数字，
     //   关系页一渲染就 h is not a function，结果整页只剩「设置」左栏，一点线索都没有。）
@@ -2170,9 +2491,29 @@ window.__ModuleLoader__.load({
       }
     }
 
+    // 顶部七个页签各自的选中渐亮色（2026-12-17 起可分别设计）
+    const 页签色 = { mood: '#F5E8D0', sleep: '#D8EFFF', rel: '#F6F1DE', diary: '#ECE6DB', mem: '#C6CACC', log: '#B2B6B6', cfg: '#EFEFEF' }
+    const 页签渐变 = (色) => {
+      const m = /^#([0-9a-f]{6})$/i.exec(String(色 || ''))
+      if (!m) return 'linear-gradient(to top,#D8EFFF,rgba(216,239,255,.35) 72%,rgba(216,239,255,0))'
+      const n = parseInt(m[1], 16)
+      const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+      return 'linear-gradient(to top,' + 色 + ',rgba(' + r + ',' + g + ',' + b + ',.35) 72%,rgba(' + r + ',' + g + ',' + b + ',0))'
+    }
+
     function Panel() {
       const [st, setSt] = React.useState(null)
-      const [页, set页] = React.useState('mood')
+      // 2026-12-17：记住上次看的是哪个页面；第一次打开（没存过）默认落在「铸心」人设卡页。
+      //   （先算成字符串再交给 useState：自检那边的 useState 不认函数初始值）
+      const 页名们 = ['persona', 'mood', 'sleep', 'rel', 'diary', 'mem', 'log', 'cfg']
+      const 上次页 = (() => {
+        try { const x = String(localStorage.getItem('em-看哪个页面') || ''); return 页名们.includes(x) ? x : '' } catch { return '' }
+      })()
+      const [页, set页] = React.useState(上次页 || 'persona')
+      const 去页 = (x) => {
+        set页(x)
+        try { localStorage.setItem('em-看哪个页面', x) } catch { /* 存不了就算了 */ }
+      }
       // 2026-12-04：记住上次看的是哪个会话 —— 关掉面板再打开，还是那个
       //   （先算成字符串再交给 useState：自检那边的 useState 不认函数初始值）
       const 上次看 = (() => {
@@ -2238,9 +2579,14 @@ window.__ModuleLoader__.load({
       // 有新版时的「更新」键已经挪到【设置】页「会话绑定」那一行（2026-12-10）
 
       return h('div', { 'data-em-wrap': '' },
+        h('button', { 'data-em-home': '', 'data-on': 页 === 'persona' ? '' : undefined, onClick: () => 去页('persona') }, '铸心'),
         h('div', { 'data-em-topbar': '' },
           h('div', { 'data-em-tabs': '' }, 页签.map((x) =>
-            h('button', { key: x[0], 'data-em-tab': '', 'data-on': 页 === x[0] ? '' : undefined, onClick: () => set页(x[0]) }, x[1]))),
+            h('button', {
+              key: x[0], 'data-em-tab': '', 'data-em-key': x[0], 'data-on': 页 === x[0] ? '' : undefined,
+              style: 页 === x[0] ? { background: 页签渐变(页签色[x[0]]) } : undefined,
+              onClick: () => 去页(x[0]),
+            }, x[1]))),
           // 2026-12-04：会话选择栏 —— 左半边是**能直接打字搜**的输入框，右边那个小三角是**单独的按钮**，
           //   点它才展开全部会话（不搜的时候也能翻），两件事各管各的。
           // 2026-12-10：会话选择栏往右拉满 —— 原来【更新】键占着右边那一截，它挪走之后留了一段空白，
@@ -2305,6 +2651,7 @@ window.__ModuleLoader__.load({
             ] : []),
           )),
         ...(提示 ? [h('div', { 'data-em-note': '', style: { margin: '6px 0 0' } }, 提示)] : []),
+        页 === 'persona' ? h(兜底, { key: 'persona' }, h(人设卡页, { 会话: 会话 })) : null,
         页 === 'mood' ? h(兜底, { key: 'mood' }, h(心情页, { st: st, 会话: 会话, 刷新: 刷新 })) : null,
         页 === 'sleep' ? h(兜底, { key: 'sleep' }, h(睡眠页, { st: st })) : null,
         页 === 'rel' ? h(兜底, { key: 'rel' }, h(关系页, { st: st })) : null,
