@@ -19,11 +19,11 @@ const 文件 = join(homedir(), '.dsh', 'fish-memory', 'session-' + sid + '.json'
 //   上限 10 的时候，旧那条被全局的旧事挤出了前十 —— 测试就红了，可代码没坏。
 //   加一个随机记号，只有 新/旧 两条有它，就不会被别层抢名额。
 const 记号 = 'zq' + Math.random().toString(36).slice(2, 7)
-const 话 = '岁岁说' + 记号 + '白米饭要热一点'
+const 话 = '主人说' + 记号 + '白米饭要热一点'
 
 try {
-  const 新 = 追加记忆(sid, { text: '岁岁说' + 记号 + '白米饭要热一点，也愿意摸尾巴', importance: 0.5 })
-  const 旧 = 追加记忆(sid, { text: '岁岁说' + 记号 + '白米饭要热一点，摸尾巴也行', importance: 0.5 })
+  const 新 = 追加记忆(sid, { text: '主人说' + 记号 + '白米饭要热一点，也愿意摸尾巴', importance: 0.5 })
+  const 旧 = 追加记忆(sid, { text: '主人说' + 记号 + '白米饭要热一点，摸尾巴也行', importance: 0.5 })
 
   // 把「旧」那条标成已被取代（模拟事实更新）
   const j = JSON.parse(fs.readFileSync(文件, 'utf8'))

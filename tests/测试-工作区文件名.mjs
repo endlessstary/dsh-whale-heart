@@ -20,14 +20,14 @@ const 全 = (...名们) => 名们.map(文件名安全)
 
 // ② 转义的样子（给迁移脚本对名字用）
 {
-  const t = 文件名安全('ws_--C-Users-lenovo-.dsh-worlds-default-room--')
-  验('点转成 ~002E', t === 'ws_--C-Users-lenovo-~002Edsh-worlds-default-room--', t)
+  const t = 文件名安全('ws_--C-Users-user-.dsh-worlds-default-room--')
+  验('点转成 ~002E', t === 'ws_--C-Users-user-~002Edsh-worlds-default-room--', t)
 }
 
 // ③ 安全字符原样保留（老名字不用动）
 {
-  验('字母数字下划线连字符波浪线原样', 文件名安全('ws_--D-Adventure-with-Whale--') === 'ws_--D-Adventure-with-Whale--', 文件名安全('ws_--D-Adventure-with-Whale--'))
-  验('DSH 自己的 ~7ECF 不再被转一次', 文件名安全('ws_--C-Users-lenovo-Desktop-~7ECF~6D4E') === 'ws_--C-Users-lenovo-Desktop-~7ECF~6D4E', 文件名安全('ws_--C-Users-lenovo-Desktop-~7ECF~6D4E'))
+  验('字母数字下划线连字符波浪线原样', 文件名安全('ws_--D-demo-project--') === 'ws_--D-demo-project--', 文件名安全('ws_--D-demo-project--'))
+  验('DSH 自己的 ~7ECF 不再被转一次', 文件名安全('ws_--C-Users-user-Desktop-~7ECF~6D4E') === 'ws_--C-Users-user-Desktop-~7ECF~6D4E', 文件名安全('ws_--C-Users-user-Desktop-~7ECF~6D4E'))
 }
 
 // ④ 是一对一的：一千个不同名字转完还得全都不同

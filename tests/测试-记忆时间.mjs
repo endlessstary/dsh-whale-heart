@@ -16,7 +16,7 @@ const 文件 = join(homedir(), '.dsh', 'fish-memory', sid + '.json')
 const 说的时候 = Date.parse('2026-12-05T02:49:00+08:00')
 
 const 一 = 追加记忆(sid, {
-  text: '岁岁提醒我睡前把尾巴卸下来',
+  text: '主人提醒我睡前把尾巴卸下来',
   importance: 0.6,
   ref: { session: sid, seq: 51398 },
   at: 说的时候,

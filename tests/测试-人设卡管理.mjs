@@ -76,12 +76,14 @@ try {
   const 恢复撞 = await call('POST', { 动作: '恢复卡', 卡: p1 })
   验('同名现役卡还在时恢复被拦下', Boolean(恢复撞.j && 恢复撞.j.ok === false), 恢复撞.out.slice(0, 120))
   await call('POST', { 动作: '保存', 卡: p2, 字段: { 名: '小鱼卡2' } })
-  // 把会话摘空，再恢复旧卡：原绑定自动接回
+  // 把会话摘空，再恢复旧卡：默认只恢复卡、不抢回会话（列出候选），勾选后才按换卡流程接回
   await call('POST', { 动作: '绑定', 会话: 'a', 卡: '' })
   const 恢复 = await call('POST', { 动作: '恢复卡', 卡: p1 })
   验('恢复旧卡成功并沿用原 id', Boolean(恢复.j && 恢复.j.ok && 找卡(恢复, p1) && !找卡(恢复, p1).删除于 && 找卡(恢复, p1).名 === '小鱼卡'), 恢复.out.slice(0, 200))
-  验('恢复时把原来空着的会话接回', Boolean(恢复.j && 恢复.j.库.绑定.a === p1 && Array.isArray(恢复.j.接回) && 恢复.j.接回.includes('a')), 恢复.out.slice(0, 200))
-  验('恢复后旧卡记忆重新看得见', 后端.loadStore('session-a').memories.some((m) => m.id === 'm-test-1'))
+  验('默认只恢复卡，不抢回会话，列出可接回的候选（原绑定）', Boolean(恢复.j && 恢复.j.库.绑定.a !== p1 && Array.isArray(恢复.j.候选) && 恢复.j.候选.includes('a') && Array.isArray(恢复.j.接回) && 恢复.j.接回.length === 0), 恢复.out.slice(0, 260))
+  const 接回 = await call('POST', { 动作: '接回会话', 卡: p1, 会话们: ['a'] })
+  验('接回勾选的空会话：按换卡流程绑回', Boolean(接回.j && 接回.j.ok && 接回.j.库.绑定.a === p1 && Array.isArray(接回.j.接回) && 接回.j.接回.includes('a')), 接回.out.slice(0, 200))
+  验('接回后旧卡记忆重新看得见', 后端.loadStore('session-a').memories.some((m) => m.id === 'm-test-1'))
 
   // 清空卡记忆：活着 → 已删，不销毁
   const 清 = await call('POST', { 动作: '清空卡记忆', 卡: p1 })

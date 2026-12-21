@@ -20,7 +20,7 @@ const 库 = blank()
   { id: 'A', text: '测试丁：今天买了两斤苹果', at: new Date().toISOString(), importance: 0.6, related: ['发版', '部署', '上线', 'npm'] },
   { id: 'B', text: '测试丁：院子里晒被子', at: new Date().toISOString(), importance: 0.6, related: ['天气', '太阳'] },
   // 检索词里塞一个泛词，验证门槛没被它带松
-  { id: 'C', text: '测试丁：随手记一笔', at: new Date().toISOString(), importance: 0.6, related: ['岁岁', 'B站'] },
+  { id: 'C', text: '测试丁：随手记一笔', at: new Date().toISOString(), importance: 0.6, related: ['主人', 'B站'] },
 ]
 saveStore(k, 库)
 try {
@@ -38,8 +38,8 @@ try {
   验('门槛 2 时一个检索词不够', !有(查('部署', { 用检索词: true, 门槛: 2 }), 'A'))
   验('门槛 2 时两个检索词够了', 有(查('发版 部署', { 用检索词: true, 门槛: 2 }), 'A'))
   // 泛词不该单独把 C 带出来（门槛 2）
-  验('泛词「岁岁」门槛 2 不出', !有(查('岁岁', { 用检索词: true, 门槛: 2 }), 'C'))
-  验('泛词「岁岁 B站」两个都中才出', 有(查('岁岁 B站', { 用检索词: true, 门槛: 2 }), 'C'))
+  验('泛词「主人」门槛 2 不出', !有(查('主人', { 用检索词: true, 门槛: 2 }), 'C'))
+  验('泛词「主人 B站」两个都中才出', 有(查('主人 B站', { 用检索词: true, 门槛: 2 }), 'C'))
   验('检索词那条也能按正文找到', 有(查('被子'), 'B'))
 } finally {
   for (const f of [文件, 文件 + '.bak', 文件 + '.bak-affect']) { try { if (existsSync(f)) unlinkSync(f) } catch { /* ignore */ } }

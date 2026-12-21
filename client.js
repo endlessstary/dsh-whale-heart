@@ -465,8 +465,45 @@ window.__ModuleLoader__.load({
       const [亮, set亮] = React.useState('')   // 刚跳过去的那条，亮一下再灭
       const [景页, set景页] = React.useState('人际')   // 人际 / 场景 / 物品（2026-12-07）
       const [景搜, set景搜] = React.useState('')   // 景物那边（场景 / 物品）自己的搜索框，跟人际那个分开记
+      const [待签, set待签] = React.useState('')
+      const [处理, set处理] = React.useState('')
+      const 旧账行 = (栏) => {
+        const 旧 = (st.旧账确认 || []).find(x => x.栏 === 栏)
+        if (!旧) return 处理 ? h('div', { 'data-em-note': '' }, 处理) : null
+        const 名 = 栏 === '关系' ? '人际' : '场景和物品'
+        const 点 = async () => {
+          if (待签 !== 旧.签) { set待签(旧.签); set处理(''); return }
+          set待签('')
+          try {
+            const r = await fetch(API + '/persona', {
+              method: 'POST', headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ 动作: '确认旧账', 会话: 旧.会话, 栏, 签: 旧.签 }),
+            }).then(x => x.json())
+            set处理(r.ok ? '已补入 ' + r.数 + ' 条，原文件保留。' : (r.error || '请刷新后重试'))
+            props.刷新?.()
+          } catch { set处理('没有收到确认结果，请刷新核对。') }
+        }
+        return h('div', { 'data-em-note': '' },
+          '本会话旧账有 ' + 旧.数 + ' 条' + 名 + '可补入「' + 旧.名 + '」，同卡会话都会看到。' +
+            (旧.跳过 ? '另有 ' + 旧.跳过 + ' 条跳过，保留现有记录。' : '') + '不确定归属时请保留原样。',
+          h('button', { type:'button', 'data-em-btn':'', onClick:点 }, 待签 === 旧.签 ? '确认归属并补入' : '核对旧账'),
+          待签 === 旧.签 ? h('button', { type:'button', 'data-em-btn':'', onClick:() => set待签('') }, '取消') : null,
+          处理)
+      }
       const [景开, set景开] = React.useState('')   // 翻开的那张景物卡（一次只翻一张）
       const [看图, set看图] = React.useState('')   // 「查看图像」弹出来的那张图（图库 id，2026-12-09）
+      const [短处理, set短处理] = React.useState('')   // 短期态度撤销的回执（2026-12-20）
+      const 撤短 = async (对象, 名, 事件ID) => {
+        set短处理('')
+        try {
+          const r = await fetch(API + '/short-term/undo', {
+            method: 'POST', headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ 会话: st.key || '', 对象, 名, 事件ID }),
+          }).then((x) => x.json())
+          if (r && r.ok) { set短处理(r.message || '已撤销'); props.刷新?.() }
+          else set短处理((r && r.error) || '没撤成，请刷新后重试')
+        } catch { set短处理('没有收到撤销结果，请刷新核对。') }
+      }
       const 百分 = (v) => Math.round(Number(v) * 100)
       // 名字的颜色跟着「最高的那条轴」走：亲/信 用渐变（会流动）；
       // 敌 用「已经解开的那几格」拼成的渐变（52% = 前三格，25% = 前两格）。
@@ -581,7 +618,7 @@ window.__ModuleLoader__.load({
       //   好恶、吸引 是**双极轴**（-100% ~ 100%）：中点是 0，往右长是正、往左长是负；
       //   惧怕、熟悉 是 **0% ~ 100%**：从左边长。
       // 颜色先统一用蓝（[data-axis="景"] 那几条 CSS），等他把颜色定下来再换。
-      const 景轴行 = (名, 值, 双极) => {
+      const 景轴行 = (名, 值, 双极, 此刻) => {
         const 原 = Number(值) || 0
         const 百 = 双极
           ? Math.max(-100, Math.min(100, Math.round(原 * 100)))
@@ -597,9 +634,11 @@ window.__ModuleLoader__.load({
             : ((轴 === '好' || 轴 === '吸')
               ? [h('span', { key: 'wisp', 'data-em-wisp': '' }), h('span', { key: 'sheen', 'data-em-sheen': '' })]
               : []))
+        const 此 = Number(此刻) || 0
         return h('div', { key: 名, style: { display: 'flex', flexDirection: 'column', gap: 4 } },
           h('div', { 'data-em-row': '' }, h('span', {}, 名),
-            h('span', {}, 双极 && 百 > 0 ? '+' + 百 + '%' : 百 + '%')),
+            h('span', {}, (双极 && 百 > 0 ? '+' + 百 + '%' : 百 + '%')
+              + (Math.abs(此) >= 0.001 ? '（此刻' + (此 > 0 ? '+' : '') + Math.round(此 * 100) + '%）' : ''))),
           h('div', { 'data-em-bar': 双极 ? '景双' : '景' },
             h('div', {
               'data-em-fill': '', 'data-axis': 轴,
@@ -667,7 +706,9 @@ window.__ModuleLoader__.load({
           h('div', { 'data-em-hero': '' },
             h('div', { 'data-em-big': '' }, 景页 + '列表'),
             // 2026-12-07 晚（主人定的）：这三句跟着页签走 —— 场景页说「场景关系」，物品页说「物品关系」
-            h('div', { 'data-em-note': '' }, '「' + 景页 + '关系」按会话各一列，选中哪个会话，就看那个会话的' + 景页 + '关系列表'),
+            旧账行('景物'),
+            短处理 ? h('div', { 'data-em-note': '' }, 短处理) : null,
+            h('div', { 'data-em-note': '' }, st.景物提示 || ('同一张人设卡共享' + 景页 + '关系，未绑卡时只看本会话。')),
             h('div', { 'data-em-note': '' }, '「' + 景页 + '关系」分为四根轴，好恶、吸引、惧怕与熟悉，四轴之间增减关系完全独立'),
             h('div', { 'data-em-note': '' }, '此为判定分寸之参考，而非令大肥鱼演戏'),
             ...(景搜.trim() ? [h('div', { 'data-em-note': '' }, '筛出 ' + 景们.length + ' 条（清空搜索框显示全部）')] : [])),
@@ -690,10 +731,10 @@ window.__ModuleLoader__.load({
                       // 更新 是 ISO 字符串（别的卡那边是数字），先 Date.parse 再交给 多久前 ——
                       // 直接塞字符串会算出 NaN 天（2026-12-07 头一回渲染就撞上了）。
                       h('span', {}, x.更新 && Number.isFinite(Date.parse(x.更新)) ? 多久前(Date.parse(x.更新)) : '')),
-                    景轴行('好恶', x.好恶, true),
-                    景轴行('吸引', x.吸引, true),
-                    景轴行('惧怕', x.怕, false),
-                    景轴行('熟悉', x.熟, false)),
+                    景轴行('好恶', x.好恶, true, x.短期 && x.短期.合 ? x.短期.合.好恶 : 0),
+                    景轴行('吸引', x.吸引, true, x.短期 && x.短期.合 ? x.短期.合.吸引 : 0),
+                    景轴行('惧怕', x.怕, false, x.短期 && x.短期.合 ? x.短期.合.怕 : 0),
+                    景轴行('熟悉', x.熟, false, x.短期 && x.短期.合 ? x.短期.合.熟 : 0)),
                   // ⚠ 这里必须用 h(背面卡, …) 而不是直接调 背面卡(…)：它里面有 useRef/useState/useEffect，
                   //   直接调等于把这些 hook 挂在「关系页」身上、还在 map 里变个数 —— React 会当场报
                   //   「Rendered more hooks than during the previous render」。【人际】那边一直是 h(背面卡, …)。
@@ -720,6 +761,8 @@ window.__ModuleLoader__.load({
                       ...(Array.isArray(x.别名) && x.别名.length ? [['别名', x.别名.join('、')]] : []),
                     ],
                     时间行: null,
+                    短期: x.短期,
+                    撤销短期: (事件ID) => 撤短('景物', x.名, 事件ID),
                     onClose: () => set景开(''),
                   })))
             })
@@ -741,8 +784,9 @@ window.__ModuleLoader__.load({
             : null)
       }
       // 一条轴 = 名字在左上、分数在右上、条子在下（和「心情」的 14 条一个样子）
-      const 轴行 = (key, 名, 值, 条子) => h('div', { key, style: { display: 'flex', flexDirection: 'column', gap: 4 } },
-        h('div', { 'data-em-row': '' }, h('span', {}, 名), h('span', {}, 百分(值) + '%')),
+      const 轴行 = (key, 名, 值, 条子, 此刻) => h('div', { key, style: { display: 'flex', flexDirection: 'column', gap: 4 } },
+        h('div', { 'data-em-row': '' }, h('span', {}, 名),
+          h('span', {}, 百分(值) + '%' + (Math.abs(Number(此刻) || 0) >= 0.001 ? '（此刻' + (此刻 > 0 ? '+' : '') + 百分(此刻) + '%）' : ''))),
         条子)
       return h('div', { 'data-em-sec': '', style: { marginTop: 0 } },
         签,
@@ -757,7 +801,9 @@ window.__ModuleLoader__.load({
           })),
         h('div', { 'data-em-hero': '' },
           h('div', { 'data-em-big': '' }, '人际列表'),
-          h('div', { 'data-em-note': '' }, '「人际关系」按会话各一列，选中哪个会话，就看那个会话的人际关系列表'),
+          旧账行('关系'),
+          短处理 ? h('div', { 'data-em-note': '' }, 短处理) : null,
+          h('div', { 'data-em-note': '' }, st.人际提示 || '同一张人设卡共享人际关系，未绑卡时只看本会话。'),
           h('div', { 'data-em-note': '' }, '「人际关系」分为三根轴，亲近、敌视与信任，前两轴之间的关联度可调，信任轴则完全独立'),
           h('div', { 'data-em-note': '' }, '此为判定分寸之参考，而非令大肥鱼演戏'),
           ...(搜.trim() ? [h('div', { 'data-em-note': '' }, '筛出 ' + 看着的.length + ' 条（清空搜索框显示全部）')] : [])),
@@ -775,11 +821,13 @@ window.__ModuleLoader__.load({
                   轴行('亲', '亲近', r.亲,
                     h('div', { 'data-em-bar': 'rel' },
                       h('div', { 'data-em-fill': '', 'data-axis': '亲', 'data-hot': 百分(r.亲) >= 71 ? '' : undefined, style: { width: (百分(r.亲) <= 0 ? 0 : Math.max(2, 百分(r.亲))) + '%' } },
-                        h('span', { 'data-em-wisp': '' })))),
+                        h('span', { 'data-em-wisp': '' }))),
+                    r.短期 && r.短期.合 ? r.短期.合.亲 : 0),
                   轴行('敌', '敌视', r.敌,
                     h('div', { 'data-em-bar': 'rel' },
                       h('div', { 'data-em-fill': '', 'data-axis': '敌', style: (() => { const v = Math.max(2, 百分(r.敌)); return { width: (百分(r.敌) <= 0 ? 0 : v) + '%', '--w': v } })() },
-                        h('span', { 'data-em-goo': '' })))),
+                        h('span', { 'data-em-goo': '' }))),
+                    r.短期 && r.短期.合 ? r.短期.合.敌 : 0),
                   // 虚构角色的信任轴不记：角色不会回应、也没有承诺，「兑现」这一栏对它没有意义
                   r.虚构
                     ? h('div', { key: '信', style: { display: 'flex', flexDirection: 'column', gap: 4 } },
@@ -789,7 +837,8 @@ window.__ModuleLoader__.load({
                     : 轴行('信', '信任', r.信,
                       h('div', { 'data-em-bar': 'rel' },
                         h('div', { 'data-em-fill': '', 'data-axis': '信', style: (() => { const v = Math.max(2, 百分(r.信)); return { width: (百分(r.信) <= 0 ? 0 : v) + '%', '--w': v } })() },
-                          h('span', { 'data-em-sheen': '' }))))),
+                          h('span', { 'data-em-sheen': '' }))),
+                      r.短期 && r.短期.合 ? r.短期.合.信 : 0)),
                 h(背面卡, {
                   r,
                   内站: 名字色站(轴, 值),
@@ -797,6 +846,8 @@ window.__ModuleLoader__.load({
                   框底: 框色[轴] || 'rgba(127,127,127,.18)',   // 两道线之间那一圈：跟名字框同一个底色
                   内动: 轴 === '亲' || 轴 === '信',   // 敌是解开的死色，不流动
                   序号: i,
+                  短期: r.短期,
+                  撤销短期: (事件ID) => 撤短('人际', r.名, 事件ID),
                   onClose: () => set开(''),
                 })))
           })
@@ -856,6 +907,32 @@ window.__ModuleLoader__.load({
       // 回文色站（首尾同色）+ spreadMethod=repeat：这样按一个周期平移就等于自己叠自己，接缝看不出来
       const 回文 = 内站.length < 2 ? [内站[0], 内站[0], 内站[0]] : [...内站, ...内站.slice(1, -1).reverse()]
       const 周期 = 0.25
+      // 2026-12-20（短期态度 · 面板）：此刻还残留的临时感受（开始时间、来源类别、还剩多少、缓和记录），
+      //   主人可以逐条撤销误判（记录保留，不删历史）。
+      const 短期块 = (() => {
+        const 短 = props.短期
+        const 条们 = 短 && Array.isArray(短.条) ? 短.条 : []
+        if (!条们.length) return null
+        return h('div', { key: '短期', style: { borderTop: '1px dashed rgba(128,128,128,.35)', marginTop: 8, paddingTop: 6, display: 'flex', flexDirection: 'column', gap: 4 } },
+          h('div', { style: { fontSize: 11, opacity: 0.55 } }, '此刻（会自己退，长期值不变）'),
+          ...条们.map((x, k) => {
+            const 偏 = Object.entries(x.偏移 || {}).map(([key, v]) => ({ 亲: '亲', 敌: '敌', 信: '信', 好恶: '好恶', 吸引: '吸引', 怕: '惧怕', 熟: '熟悉' }[key] || key)
+              + (Number(v) > 0 ? '+' : '') + (Math.round(Number(v) * 1000) / 10) + '%').join(' ')
+            const 始 = x.发生于 ? Date.parse(x.发生于) : NaN
+            const 缓 = Array.isArray(x.缓和) && x.缓和.length ? ' · 缓和过 ' + x.缓和.length + ' 次' : ''
+            return h('div', { key: 'st' + k, style: { fontSize: 11, opacity: 0.78, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' } },
+              h('span', {},
+                (Number.isFinite(始) ? 多久前(始) + ' · ' : '')
+                + '来源 ' + (x.来源 || x.影响类 || '直接') + (x.原因类 ? '（' + x.原因类 + '）' : '')
+                + ' · ' + 偏 + ' · 剩 ' + Math.round((Number(x.剩余) || 0) * 100) + '%' + 缓),
+              props.撤销短期
+                ? h('button', {
+                  style: { flex: 'none', padding: '2px 8px', borderRadius: 6, border: '1px solid rgba(128,128,128,.35)', background: 'transparent', color: 'inherit', cursor: 'pointer', fontSize: 11 },
+                  onClick: (e) => { e.stopPropagation(); props.撤销短期(x.事件ID) },
+                }, '撤销这条')
+                : null)
+          }))
+      })()
       return h('div', { 'data-em-flip-back': '', ref: 节点, onClick: props.onClose },
         h('svg', { viewBox: '0 0 ' + (w || 1) + ' ' + (高 || 1), preserveAspectRatio: 'none', 'aria-hidden': 'true' },
           h('defs', {},
@@ -899,6 +976,7 @@ window.__ModuleLoader__.load({
                 onClick: (e) => { e.stopPropagation(); props.看图 && props.看图(props.图) },
               }, '查看图像')
               : null),
+          短期块,
           h('div', {}, r.看法 || '（还没写过）'),
           // 景物卡用：背面底下补几行小字（类型 / 更新），人际那边不传就没有
           ...(Array.isArray(props.附注) ? props.附注.map(([k, v], k2) => h('div', { key: 'note' + k2, style: { fontSize: 11, opacity: 0.5 } }, k + '：' + v)) : []),
@@ -1723,7 +1801,7 @@ window.__ModuleLoader__.load({
               (m.回顾 && m.回顾.length)
                 ? h('span', {
                   'data-em-chip': '',
-                  title: m.回顾.map((x) => '当时以为：' + (x.当时 || '') + (x.依据 ? '；依据：' + x.依据 : '') + (Number.isFinite(Number(x.置信)) ? '（置信 ' + x.置信 + '）' : '')).join('\n'),
+                  title: m.回顾.map((x) => '当时以为：' + (x.当时 || '') + (x.依据 ? '；依据：' + x.依据 : '') + (x.翻转 && x.翻转 !== '同向' && x.翻转 !== '说不准' ? '；翻转：' + x.翻转 : '') + (Number.isFinite(Number(x.置信)) ? '（置信 ' + x.置信 + '）' : '')).join('\n'),
                 }, '回顾：' + (m.回顾[m.回顾.length - 1].现在 || '?'))
                 : null,
               (m.tags || []).slice(0, 4).map((t) => h('span', { key: t }, '#' + t))))),
@@ -1919,8 +1997,9 @@ window.__ModuleLoader__.load({
         h('div', { 'data-em-sec': '', style: { display: 节 === '心情' ? undefined : 'none' } },
           h('div', { 'data-em-h': '' }, '心情设置'),
           h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
-            h('span', {}, '每轮注入心境'),
-            h('input', { type: 'checkbox', checked: 配.注入 !== false, onChange: (e) => 存({ 注入: e.target.checked }) })),
+            h('span', {}, '自动变动播报'),
+            h('input', { type: 'checkbox', checked: 配.自动变动播报 !== false, onChange: (e) => 存({ 自动变动播报: e.target.checked }) })),
+          h('div', { 'data-em-note': '' }, '同一张人设卡别的会话 / 别的 harness 里有变动（去睡、醒来、写下心情、关系变化）时，在注入里带一小段「别处的变化」。关掉只是不播报，睡眠 / 心情 / 关系的原有功能照旧；外部消息叫醒跟着各会话的「睡眠」开关走。'),
           h('div', { 'data-em-h2': '' }, '基线'),
           h(数字, { 键: '基线P', 名: '基线 P（效价）', 值: 配.基线P, 存: 改, 说明: '没事的时候，效价往这里回；越大越容易觉得舒服' }),
           h(数字, { 键: '基线A', 名: '基线 A（唤醒）', 值: 配.基线A, 存: 改, 说明: '没事的时候，唤醒往这里回；负值表示偏安静' }),
@@ -2109,6 +2188,11 @@ window.__ModuleLoader__.load({
             h('input', { type: 'checkbox', checked: 配.联想 !== false, onChange: (e) => 存({ 联想: e.target.checked }) })),
           h('div', { 'data-em-note': '' }, '这轮想起的事里那些少见的词，会牵出另一件相关的事（记录页会标「联想」，说明是顺着什么想起来的）。'),
           h(数字, { 键: '联想门槛', 名: '联想门槛', 值: 配.联想门槛, 存: 改, 说明: '共享稀词的权重到多少才算联得上；调高更矜持，调低更发散' }),
+          h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
+            h('span', {}, '时间联想（夜里 / 同一个节日勾出那时的事）'),
+            h('input', { type: 'checkbox', checked: 配.时间联想 !== false, onChange: (e) => 存({ 时间联想: e.target.checked }) })),
+          h('div', { 'data-em-note': '' }, '到了夜里（22:00–05:00），或同一天是某个节日（春节 / 元宵 / 端午 / 中秋 / 清明 / 冬至 / 国庆…）时，会从本来就会忽然想起的旧事里，勾出「也是这样的夜 / 同一个节日」的事；同一场（场 / 续）的兄弟条算在一起。不按字面凑，也不重复想。'),
+          h(数字, { 键: '时间联想概率', 名: '时间联想：夜里被勾起的概率（0~1）', 值: 配.时间联想概率 ?? 0.35, 步: 0.05, 存: 改, 说明: '默认 0.35；节日当天自动更高（0.8），免得每轮都冒' }),
           h(数字, { 键: '唤醒下限', 名: '唤醒下限（高唤醒记忆的检索保底）', 值: 配.唤醒下限 ?? 0.25, 步: 0.05, 存: 改, 说明: '0 = 关掉（纯指数衰减）；0.25 = 高唤醒的旧事再旧也留「0.25 × 当时显著性」的新鲜度。只认真实指纹，补盖的不算。' }),
           h(数字, { 键: '过期降权', 名: '旧事实的记忆降权多少', 值: 配.过期降权 ?? 0.35, 步: 0.05, 存: 改, 说明: '带旧事实（已被取代）的记忆，检索分乘这个系数（默认 0.35；0 = 不再被想起，1 = 不降权）。编年史：不删除，只往后排；每轮最多带 1 条。' }),
           h('label', { 'data-em-row': '', style: { cursor: 'pointer' } },
@@ -2153,7 +2237,10 @@ window.__ModuleLoader__.load({
           h('label', { 'data-cg-row': '' }, h('span', {}, '不定期回头看一眼（回顾）'),
             h('input', { type: 'checkbox', checked: 配.回顾 !== false, onChange: (e) => 改('回顾', e.target.checked) })),
           h('div', { 'data-cg-note': '' }, '过几天把一条旧对话的原话重读一遍，只写「当时以为……现在看……」，不改心情、不改关系；第一版先看效果。'),
-          h(数字, { 键: '回顾最小天', 名: '至少隔几天才回看', 值: 配.回顾最小天, 步: 1, 存: 改, 说明: '默认 3 天；太近的事还在眼前，回看没意义' }),
+          h(数字, { 键: '回顾最小天', 名: '至少隔几天才回看', 值: 配.回顾最小天, 步: 1, 存: 改, 说明: '太近的事还在眼前，回看没意义；默认 1 天' }),
+          h(数字, { 键: '回顾低置信线', 名: '当时置信低于多少算存疑（0~100）', 值: 配.回顾低置信线 ?? 75, 步: 1, 存: 改, 说明: '写记忆时会把当时的判定置信记下来；低于这条线的会进「放宽」候选，重读时看有没有翻转（默认 75）' }),
+          h(数字, { 键: '回顾低重要度', 名: '老记忆没记置信时：重要度不高于它算没当回事', 值: 配.回顾低重要度 ?? 0.35, 步: 0.05, 存: 改, 说明: '只对还没记下判定置信的老记忆生效；新条按上面的置信线判断（默认 0.35）' }),
+          h(数字, { 键: '回顾放宽概率', 名: '没想起旧事时，从存疑旧事里自己冒一条的概率（0~1）', 值: 配.回顾放宽概率 ?? 0.15, 步: 0.01, 存: 改, 说明: '默认 0.15；这一轮有想起别的旧事时，存疑的会直接进候选一起排' }),
           h('label', { 'data-cg-row': '' }, h('span', {}, '词级分词（词组 + 二元组兜底）'),
             h('input', { type: 'checkbox', checked: 配.分词模式 !== '二元组', onChange: (e) => 改('分词模式', e.target.checked ? '词' : '二元组') })),
           h('div', { 'data-cg-note': '' }, '按词切（包里的 10 万词表 + 领域词 + 关系名），切不动的仍用二元组兜底。默认开着；本地评测里按需 top1 22→23、换说法 12→13（注入和负例都没变差）。'),
@@ -2201,6 +2288,12 @@ window.__ModuleLoader__.load({
       const [管确认, set管确认] = React.useState('')
       const [建开, set建开] = React.useState(false)
       const [删开, set删开] = React.useState(false)
+      // 2026-12-19：换卡弹窗（封存 / 继承）；记忆模式用来在工作区模式下置灰「继承」
+      const [换卡弹, set换卡弹] = React.useState(null)
+      const [记忆模式, set记忆模式] = React.useState('session')
+      const [换卡态, set换卡态] = React.useState(null)
+      const [新卡弹, set新卡弹] = React.useState(null)
+      const [接回弹, set接回弹] = React.useState(null)
 
       React.useEffect(() => {
         let 有效 = true
@@ -2212,6 +2305,8 @@ window.__ModuleLoader__.load({
             if (!j || j.ok === false) { set错('读不到人设卡：' + ((j && j.error) || '未知原因')); set读好(true); return }
             set库((j && j.库) || { 卡: [], 绑定: {} })
             set计数((j && j.计数) || {})
+            set记忆模式((j && j.记忆模式) || 'session')
+            set换卡态((j && j.换卡) || null)
             set读好(true)
           })
           .catch((e) => { if (有效) { set错('读不到人设卡：' + ((e && e.message) || e)); set读好(true) } })
@@ -2221,7 +2316,11 @@ window.__ModuleLoader__.load({
       const 提交 = (体, 收库) => fetch(API + '/persona', {
         method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(体 || {}),
       }).then((r) => r.json()).then((j) => {
-        if (!j || j.ok === false) { set错((j && j.error) || '操作没成'); set状态(''); return null }
+        if (!j || j.ok === false) {
+          // 版本对不上时服务端会回一份最新的卡库，顺手刷新，省得对着旧卡再点
+          if (j && j.库) { set库(j.库); if (j.计数) set计数(j.计数) }
+          set错((j && j.error) || '操作没成'); set状态(''); return null
+        }
         set错('')
         if (j.计数) set计数(j.计数)
         if (收库 && j.库) set库(j.库)
@@ -2236,7 +2335,38 @@ window.__ModuleLoader__.load({
 
       const 选卡 = (id) => {
         set挑开(false); set挑词(''); set删确认('')
-        提交({ 动作: '绑定', 会话: 本会, 卡: id }, true)
+        const 新id = String(id == null ? '' : id)
+        if (新id === String(绑定id || '')) return
+        const 目标 = 新id ? 在库卡们.find((c) => c.id === 新id) || null : null
+        set错(''); set状态('')
+        set换卡弹({
+          卡id: 新id,
+          卡名: 目标 ? 目标.名 : (新id ? 新id : '无卡'),
+          旧卡: 当前卡,
+          模式: '封存',
+        })
+      }
+      const 关换卡弹 = () => set换卡弹(null)
+      const 选换卡模式 = (模式) => {
+        if (模式 === '继承' && 记忆模式 === 'workspace') return
+        set换卡弹((prev) => (prev ? Object.assign({}, prev, { 模式 }) : prev))
+      }
+      const 确认换卡 = () => {
+        const 弹 = 换卡弹
+        if (!弹) return
+        const 用继承 = Boolean(弹.卡id && 弹.旧卡 && 弹.模式 === '继承' && 记忆模式 !== 'workspace')
+        const 模式 = 用继承 ? '继承' : '封存'
+        set换卡弹(null)
+        set状态('换卡中…')
+        提交({ 动作: '绑定', 会话: 本会, 卡: 弹.卡id, 模式, 预期版本: (库 && 库.绑定版本) || 0 }, true).then((j) => {
+          if (!j) return
+          const 承 = Number(j.继承条数) || 0
+          const 封 = Number(j.封存条数) || 0
+          if (!j.未变) set换卡态({ 从: 弹.旧卡 ? 弹.旧卡.id : '', 到: 弹.卡id || '', 模式, 于: new Date().toISOString(), 截断: { 状态: '待' } })
+          if (!弹.卡id) set状态('已解绑：封存了 ' + 封 + ' 条本会话旧记忆')
+          else if (用继承) set状态('已换到「' + (j.卡 ? j.卡.名 : 弹.卡名) + '」：继承 ' + 承 + ' 条、跳过 ' + ((j.继承跳过 || []).length) + ' 条；旧卡封存 ' + 封 + ' 条')
+          else set状态('已换到「' + (j.卡 ? j.卡.名 : 弹.卡名) + '」：封存了 ' + 封 + ' 条本会话旧记忆')
+        })
       }
       const 挑词净 = 挑词.trim().toLowerCase()
       const 卡候选 = 在库卡们.filter((c) => !挑词净 || String(c.名 || '').toLowerCase().includes(挑词净) || String(c.id).toLowerCase().includes(挑词净))
@@ -2270,8 +2400,40 @@ window.__ModuleLoader__.load({
         排存(id, 键, 值)
       }
       const 新建 = () => {
-        set删确认('')
-        提交({ 动作: '新建', 会话: 本会 }, true).then((j) => { if (j) set状态('已新建，写好的字会自动保存') })
+        set删确认(''); set错(''); set状态('')
+        set新卡弹({ 模式: '封存' })
+      }
+      const 确认新建 = () => {
+        const 弹 = 新卡弹
+        if (!弹) return
+        const 用继承 = Boolean(当前卡 && 弹.模式 === '继承' && 记忆模式 !== 'workspace')
+        const 模式 = 用继承 ? '继承' : '封存'
+        set新卡弹(null); set状态('正在新建…')
+        提交({ 动作: '新建', 会话: 本会, 模式, 预期版本: (库 && 库.绑定版本) || 0 }, true).then((j) => {
+          if (!j) return
+          if (j.已新建 && j.ok === false) { set状态('人设卡已新建，但没能绑到当前会话：' + (j.error || '请到人设卡管理里查看')); return }
+          const 承 = Number(j.继承条数) || 0
+          const 封 = Number(j.封存条数) || 0
+          set状态(用继承 ? ('已新建并换到新卡：继承 ' + 承 + ' 条、跳过 ' + ((j.继承跳过 || []).length) + ' 条；旧卡封存 ' + 封 + ' 条') : ('已新建并换到新卡：封存 ' + 封 + ' 条本会话旧记忆'))
+        })
+      }
+      const 确认接回 = () => {
+        const 弹 = 接回弹
+        if (!弹) return
+        const 选的 = Object.keys(弹.选 || {}).filter((k) => 弹.选[k])
+        if (!选的.length) { set接回弹(null); set状态('没有接回会话，人设卡已恢复'); return }
+        提交({ 动作: '接回会话', 卡: 弹.卡, 会话们: 选的 }, true).then((j) => {
+          if (!j) return
+          const 失败们 = Array.isArray(j.失败) ? j.失败 : []
+          set状态('接回了 ' + ((j.接回 || []).length) + ' 个会话' + ((j.冲突 || []).length ? '（' + (j.冲突 || []).length + ' 个被别的卡占着，没抢）' : '') +
+            (失败们.length ? '；失败：' + 失败们.map((x) => (x.会话 || '?') + '（' + (x.错 || '没接回') + '）').join('；') : ''))
+          if (失败们.length) {
+            // 2026-12-19：失败的会话留在弹窗里，方便直接重试
+            const 还选 = {}
+            for (const x of 失败们) if (x && x.会话) 还选[x.会话] = true
+            set接回弹({ 卡: 弹.卡, 卡名: 弹.卡名, 候选: Object.keys(还选), 选: 还选 })
+          } else set接回弹(null)
+        })
       }
       const 删卡 = (id) => {
         if (删确认 !== id) { set删确认(id); return }
@@ -2279,7 +2441,7 @@ window.__ModuleLoader__.load({
         for (const k of Object.keys(待存.current)) {
           if (k.startsWith(id + '|')) { clearTimeout(待存.current[k].timer); delete 待存.current[k] }
         }
-        提交({ 动作: '删卡', 卡: id }, true).then((j) => { if (j) set状态(j.message || '已移进「已删人设卡」，记忆都留着') })
+        提交({ 动作: '删卡', 卡: id, 预期版本: (库 && 库.绑定版本) || 0 }, true).then((j) => { if (j) set状态(j.message || '已移进「已删人设卡」，记忆都留着') })
       }
 
       const 框 = (键, 占位) => {
@@ -2303,7 +2465,15 @@ window.__ModuleLoader__.load({
       const 管理改 = (动作, id, 默认话) => {
         set管确认('')
         set错('')
-        return 提交({ 动作, 卡: id }, true).then((j) => { if (j) set状态((j && j.message) || 默认话) })
+        const 带版本 = 动作 === '恢复卡' || 动作 === '删卡' || 动作 === '删除'
+        return 提交({ 动作, 卡: id, ...(带版本 ? { 预期版本: (库 && 库.绑定版本) || 0 } : {}) }, true).then((j) => {
+          if (!j) return
+          set状态((j && j.message) || 默认话)
+          if (动作 === '恢复卡' && Array.isArray(j.候选) && j.候选.length) {
+            const 卡 = ((j.库 && j.库.卡) || []).find((x) => x.id === id)
+            set接回弹({ 卡: id, 卡名: 卡 ? 卡.名 : id, 候选: j.候选, 选: {} })
+          }
+        })
       }
       const 确认钮 = (键, 动作, id, 文案, 确认文案) => {
         if (管确认 !== 键) {
@@ -2356,6 +2526,26 @@ window.__ModuleLoader__.load({
             h('span', { 'data-em-meta': '' }, '人设卡管理')),
           ...(错 ? [h('div', { key: 'err', 'data-em-note': '', style: { color: '#c0392b' } }, 错)] : []),
           ...(状态 ? [h('div', { key: 'st', 'data-em-note': '', style: { margin: 0 } }, 状态)] : []),
+          ...(接回弹 ? [h('div', {
+            key: '接回mask',
+            style: { position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.38)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+            onClick: () => set接回弹(null),
+          },
+            h('div', {
+              onClick: (e) => { try { e.stopPropagation() } catch { /* ignore */ } },
+              style: { width: 430, maxWidth: '92vw', background: 'Canvas', color: 'CanvasText', borderRadius: 12, padding: 16, border: '1px solid rgba(127,127,127,.35)', boxShadow: '0 18px 50px rgba(0,0,0,.3)' },
+            },
+              h('div', { 'data-em-h': '', style: { margin: 0 } }, '人设卡已恢复 · 要接回原来绑过的会话吗？'),
+              h('div', { 'data-em-note': '', style: { margin: '10px 0' } },
+                '默认不接回。勾选的会话会按正常换卡流程接回（封存旧卡记忆、上下文换新起点）；被别的卡占着的不抢。'),
+              ...接回弹.候选.map((k) => h('div', {
+                key: k, role: 'button',
+                onClick: () => set接回弹((p) => p ? Object.assign({}, p, { 选: Object.assign({}, p.选, { [k]: !p.选[k] }) }) : p),
+                style: { cursor: 'pointer', padding: '5px 8px', borderRadius: 6, marginBottom: 4, fontSize: 12, wordBreak: 'break-all', background: (接回弹.选 && 接回弹.选[k]) ? 'rgba(90,140,255,.16)' : 'transparent' },
+              }, ((接回弹.选 && 接回弹.选[k]) ? '☑ ' : '☐ ') + k)),
+              h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 } },
+                h('button', { type: 'button', 'data-em-btn': '', onClick: () => { set接回弹(null); set状态('没有接回会话，人设卡已恢复') } }, '暂不接回'),
+                h('button', { type: 'button', 'data-em-btn': '', onClick: 确认接回 }, '接回选中'))))] : []),
           h('div', { 'data-em-sec': '', style: { marginTop: 0 } },
             h('div', { 'data-em-h': '', style: { margin: 0, cursor: 'pointer' }, onClick: () => set建开(!建开) }, (建开 ? '▾ ' : '▸ ') + '已建人设卡（' + 在库卡们.length + ' 张）'),
             h('div', { 'data-em-note': '', style: { margin: 0 } }, '未被删除的人设卡在此处可见，可以清空记忆或删除'),
@@ -2369,7 +2559,9 @@ window.__ModuleLoader__.load({
       return h('div', { 'data-em-persona': '' },
         h('div', { 'data-em-hero': '' },
           h('div', { 'data-em-big': '' }, '人设卡'),
-          h('div', { 'data-em-sub': '' }, '按会话绑定（同一张人设卡可被多个会话绑定）：可在下方为当前会话选择一张人设卡绑定，亦可选择「不绑卡」，当前会话便不会注入人设卡提示词')),
+          h('div', { 'data-em-sub': '' }, '按会话绑定（同一张人设卡可被多个会话绑定）：可在下方为当前会话选择一张人设卡绑定，亦可选择「不绑卡」，当前会话便不会注入人设卡提示词'),
+          h('div', { 'data-em-sub': '' }, '绑定相同人设卡的会话之间会共享「区域」和「全局」层面的记忆，「会话」层面的记忆有需要也可以自主查看'),
+          h('div', { 'data-em-sub': '' }, '绑定相同人设卡的会话之间会共享（若开启这些功能）「心情」、「睡眠」、「关系」、「日记」的状态（未开启这些功能的会话不会受到「心情」、「睡眠」等功能的影响，也不会影响开启了这些功能的会话在「心情」、「睡眠」等状态上的变化）')),
         h('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 } },
           h('span', {}, '当前会话的人设卡：'),
           h('div', { style: { position: 'relative', flex: '1 1 160px', minWidth: 150, maxWidth: 320, zIndex: 挑开 ? 41 : 'auto' } },
@@ -2452,6 +2644,100 @@ window.__ModuleLoader__.load({
           h('button', { type: 'button', 'data-em-btn': '', onClick: () => { set管理(true); set管展(''); set管确认(''); set建开(false); set删开(false); set错(''); set状态(''); set挑开(false); set挑词('') } }, '人设卡管理')),
         ...(错 ? [h('div', { key: 'err', 'data-em-note': '', style: { color: '#c0392b' } }, 错)] : []),
         ...(状态 ? [h('div', { key: 'st', 'data-em-note': '', style: { margin: 0 } }, 状态)] : []),
+        ...(换卡态 ? [h('div', { key: 'sw', 'data-em-note': '', style: { margin: 0 } },
+          '上次换卡：' + ((在库卡们.find((c) => c.id === 换卡态.从) || 已删卡们.find((c) => c.id === 换卡态.从) || {}).名 || '无卡') +
+          ' → ' + ((在库卡们.find((c) => c.id === 换卡态.到) || 已删卡们.find((c) => c.id === 换卡态.到) || {}).名 || '无卡') +
+          '（' + (换卡态.模式 || '封存') + '）· 上下文：' +
+          (换卡态.截断 && 换卡态.截断.状态 === '待' ? '待下一轮生效'
+            : 换卡态.截断 && 换卡态.截断.状态 === '失败' ? ('截断失败，下一轮重试' + (换卡态.截断.错 ? '（' + String(换卡态.截断.错).slice(0, 60) + '）' : ''))
+            : 换卡态.截断 && 换卡态.截断.状态 === '已完成' ? '已换成新起点'
+            : '无需截断'))] : []),
+        // 2026-12-19：换卡弹窗（①封存原有记忆 推荐 / ②继承会话记忆）；解绑与无卡→卡 只提示会封存
+        ...(换卡弹 ? [h('div', {
+          key: '换卡mask',
+          style: { position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.38)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+          onClick: 关换卡弹,
+        },
+          h('div', {
+            onClick: (e) => { try { e.stopPropagation() } catch { /* ignore */ } },
+            style: { width: 430, maxWidth: '92vw', background: 'Canvas', color: 'CanvasText', borderRadius: 12, padding: 16, border: '1px solid rgba(127,127,127,.35)', boxShadow: '0 18px 50px rgba(0,0,0,.3)' },
+          },
+            h('div', { 'data-em-h': '', style: { margin: 0 } },
+              换卡弹.卡id
+                ? ('换卡：' + ((换卡弹.旧卡 && 换卡弹.旧卡.名) || '无卡') + ' → ' + 换卡弹.卡名)
+                : ('解绑人设卡' + (换卡弹.旧卡 ? '：' + 换卡弹.旧卡.名 : ''))),
+            ...(!换卡弹.卡id ? [
+              h('div', { key: 'note', 'data-em-note': '', style: { margin: '10px 0' } },
+                '解绑按封存处理：旧卡的会话层记忆会封存（旧卡别的会话仍可手动翻到），这间会话变成「无卡」组；旧卡期间的对话上下文会在下一轮换成新的起点标记。'),
+            ] : !换卡弹.旧卡 ? [
+              h('div', { key: 'note', 'data-em-note': '', style: { margin: '10px 0' } },
+                '这间会话还没有绑卡：无卡时期的会话层记忆会封存，不交给这张卡；旧上下文会在下一轮换成新的起点标记。'),
+            ] : [
+              h('div', { key: 'note', 'data-em-note': '', style: { margin: '10px 0' } },
+                '本会话的会话层记忆怎么处理？（区域 / 全局 / 心情 / 关系 / 日记 / 人设卡都不搬）'),
+              h('div', {
+                key: 'opt1', role: 'button', 'data-em-pick': 换卡弹.模式 === '封存' ? '封存' : '',
+                onClick: () => 选换卡模式('封存'),
+                style: { cursor: 'pointer', padding: '10px 12px', borderRadius: 8, marginBottom: 8, border: '1.5px solid ' + (换卡弹.模式 === '封存' ? 'rgba(90,140,255,.75)' : 'rgba(127,127,127,.28)'), background: 换卡弹.模式 === '封存' ? 'rgba(90,140,255,.12)' : 'transparent' },
+              },
+                h('div', { style: { fontWeight: 600, fontSize: 13 } }, '① 封存原有记忆（推荐）'),
+                h('div', { 'data-em-note': '', style: { margin: '4px 0 0' } },
+                  '旧卡的会话层记忆留旧卡：当前会话里新卡看不见、联想不到；换回这张卡时旧记忆恢复。')),
+              h('div', {
+                key: 'opt2', role: 'button', 'data-em-pick': 换卡弹.模式 === '继承' ? '继承' : '',
+                onClick: () => 选换卡模式('继承'),
+                style: { cursor: 记忆模式 === 'workspace' ? 'not-allowed' : 'pointer', opacity: 记忆模式 === 'workspace' ? 0.5 : 1, padding: '10px 12px', borderRadius: 8, border: '1.5px solid ' + (换卡弹.模式 === '继承' ? 'rgba(90,140,255,.75)' : 'rgba(127,127,127,.28)'), background: 换卡弹.模式 === '继承' ? 'rgba(90,140,255,.12)' : 'transparent' },
+              },
+                h('div', { style: { fontWeight: 600, fontSize: 13 } }, '② 继承会话记忆'),
+                h('div', { 'data-em-note': '', style: { margin: '4px 0 0' } },
+                  记忆模式 === 'workspace'
+                    ? '工作区共用库分不出本会话的会话层，不能继承（只封存）。'
+                    : '复制本会话会话层的存活记忆为独立副本给新卡：保留继承来源、命中次数清零、链和取代只在副本内保留；旧卡指纹只作展示，原话只留快照。')),
+            ]),
+            h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 } },
+              h('button', { type: 'button', 'data-em-btn': '', onClick: 关换卡弹 }, '取消'),
+              h('button', { type: 'button', 'data-em-btn': '', onClick: 确认换卡 },
+                (换卡弹.卡id && 换卡弹.旧卡 && 换卡弹.模式 === '继承' && 记忆模式 !== 'workspace') ? '确认继承' : '确认')))),
+        ] : []),
+        // 2026-12-19（GPT 换卡复核）：新建卡也先弹选择（取消不创建空卡；确认后才真正新建）
+        ...(新卡弹 ? [h('div', {
+          key: '新卡mask',
+          style: { position: 'fixed', inset: 0, zIndex: 60, background: 'rgba(0,0,0,.38)', display: 'flex', alignItems: 'center', justifyContent: 'center' },
+          onClick: () => set新卡弹(null),
+        },
+          h('div', {
+            onClick: (e) => { try { e.stopPropagation() } catch { /* ignore */ } },
+            style: { width: 430, maxWidth: '92vw', background: 'Canvas', color: 'CanvasText', borderRadius: 12, padding: 16, border: '1px solid rgba(127,127,127,.35)', boxShadow: '0 18px 50px rgba(0,0,0,.3)' },
+          },
+            h('div', { 'data-em-h': '', style: { margin: 0 } },
+              当前卡 ? ('新建人设卡 · 当前绑定「' + 当前卡.名 + '」') : '新建人设卡'),
+            ...(!当前卡 ? [
+              h('div', { key: 'n0', 'data-em-note': '', style: { margin: '10px 0' } }, '新卡会直接绑定到当前会话。'),
+            ] : [
+              h('div', { key: 'n1', 'data-em-note': '', style: { margin: '10px 0' } }, '本会话当前绑定「' + 当前卡.名 + '」，请选择如何处置原有记忆：'),
+              h('div', {
+                key: 'no1', role: 'button', 'data-em-pick': 新卡弹.模式 === '封存' ? '封存' : '',
+                onClick: () => set新卡弹({ 模式: '封存' }),
+                style: { cursor: 'pointer', padding: '10px 12px', borderRadius: 8, marginBottom: 8, border: '1.5px solid ' + (新卡弹.模式 === '封存' ? 'rgba(90,140,255,.75)' : 'rgba(127,127,127,.28)'), background: 新卡弹.模式 === '封存' ? 'rgba(90,140,255,.12)' : 'transparent' },
+              },
+                h('div', { style: { fontWeight: 600, fontSize: 13 } }, '① 封存原有记忆（推荐）'),
+                h('div', { 'data-em-note': '', style: { margin: '4px 0 0' } }, '旧卡的会话层记忆留在旧卡，新卡看不见也联想不到；换回旧卡时旧记忆恢复。')),
+              h('div', {
+                key: 'no2', role: 'button', 'data-em-pick': 新卡弹.模式 === '继承' ? '继承' : '',
+                onClick: () => { if (记忆模式 !== 'workspace') set新卡弹({ 模式: '继承' }) },
+                style: { cursor: 记忆模式 === 'workspace' ? 'not-allowed' : 'pointer', opacity: 记忆模式 === 'workspace' ? 0.5 : 1, padding: '10px 12px', borderRadius: 8, border: '1.5px solid ' + (新卡弹.模式 === '继承' ? 'rgba(90,140,255,.75)' : 'rgba(127,127,127,.28)'), background: 新卡弹.模式 === '继承' ? 'rgba(90,140,255,.12)' : 'transparent' },
+              },
+                h('div', { style: { fontWeight: 600, fontSize: 13 } }, '② 继承本会话会话记忆'),
+                h('div', { 'data-em-note': '', style: { margin: '4px 0 0' } },
+                  记忆模式 === 'workspace'
+                    ? '工作区共用库分不出本会话的会话层，不能继承（只封存）。'
+                    : '把本会话会话层的存活记忆复制为独立副本给新卡（带继承来源）。区域记忆、全局记忆、心情及人际关系不会转移。')),
+            ]),
+            h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 12 } },
+              h('button', { type: 'button', 'data-em-btn': '', onClick: () => set新卡弹(null) }, '取消'),
+              h('button', { type: 'button', 'data-em-btn': '', onClick: 确认新建 },
+                (当前卡 && 新卡弹.模式 === '继承' && 记忆模式 !== 'workspace') ? '确认新建并继承' : '确认新建')))),
+        ] : []),
         ...(!读好 ? [h('div', { key: 'ld', 'data-em-note': '' }, '读着呢…')]
           : !当前卡 ? [h('div', { key: 'none', 'data-em-note': '' }, '此会话还未绑定人设卡：在上方选择一张卡，或点击「新建」')]
           : [
@@ -2654,7 +2940,7 @@ window.__ModuleLoader__.load({
         页 === 'persona' ? h(兜底, { key: 'persona' }, h(人设卡页, { 会话: 会话 })) : null,
         页 === 'mood' ? h(兜底, { key: 'mood' }, h(心情页, { st: st, 会话: 会话, 刷新: 刷新 })) : null,
         页 === 'sleep' ? h(兜底, { key: 'sleep' }, h(睡眠页, { st: st })) : null,
-        页 === 'rel' ? h(兜底, { key: 'rel' }, h(关系页, { st: st })) : null,
+        页 === 'rel' ? h(兜底, { key: 'rel' }, h(关系页, { key: st?.key, st, 刷新 })) : null,
         页 === 'diary' ? h(兜底, { key: 'diary' }, h(日记页, { 会话: 会话 })) : null,
         页 === 'mem' ? h(兜底, { key: 'mem' }, h(记忆页, { 会话: 会话 })) : null,
         页 === 'log' ? h(兜底, { key: 'log' }, h(记录页, { 会话: 会话 })) : null,

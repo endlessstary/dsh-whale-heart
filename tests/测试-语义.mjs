@@ -33,7 +33,7 @@ const 略 = (名, 为什么) => { 跳++; console.log('− ' + 名 + '（跳过�
 }
 
 // ③ 向量
-const 甲 = await 向量('岁岁说要给我买白米饭')
+const 甲 = await 向量('主人说要给我买白米饭')
 const 乙 = await 向量('今天天气不错，出门散步')
 const 问 = await 向量('买饭')
 if (!甲 || !乙 || !问) 略('向量 & 语义检索', '本地模型没跑起来（依赖或模型文件缺）')
@@ -52,7 +52,7 @@ else {
   const 文件 = 库路径(k)
   const 库 = blank()
   库.memories = [
-    { id: 'A', text: '岁岁说要给我买白米饭', at: new Date().toISOString(), importance: 0.6, vec: 甲.map((x) => Math.round(x * 1000) / 1000), vec法: 向量法 },
+    { id: 'A', text: '主人说要给我买白米饭', at: new Date().toISOString(), importance: 0.6, vec: 甲.map((x) => Math.round(x * 1000) / 1000), vec法: 向量法 },
     { id: 'B', text: '今天天气不错，出门散步', at: new Date().toISOString(), importance: 0.6, vec: 乙.map((x) => Math.round(x * 1000) / 1000), vec法: 向量法 },
   ]
   saveStore(k, 库)
